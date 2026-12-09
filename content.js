@@ -37,7 +37,7 @@ window.SITE_CONTENT = {
     institution: "Penn State University",
     institutionFull: "The Pennsylvania State University",
     institutionUrl: "https://www.psu.edu/",
-    email: "iza5155@psu.edu",
+    email: "ienesatac@gmail.com",
     avatar: "assets/profile.jpg",
     avatarAlt: "Portrait of Ibrahim Enes Atac",
     cvPdf: "files/cv.pdf",
