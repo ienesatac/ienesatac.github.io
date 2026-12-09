@@ -46,8 +46,8 @@ window.SITE_CONTENT = {
       {
         label: "Email",
         icon: "email",
-        url: "mailto:iza5155@psu.edu",
-        display: "iza5155@psu.edu"
+        url: "mailto:ienesatac@gmail.com",
+        display: "ienesatac@gmail.com"
       },
       {
         label: "Curriculum Vitae",
