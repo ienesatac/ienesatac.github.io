@@ -321,14 +321,27 @@ window.SITE_CONTENT = {
 
   // ------------------------------------------------------------------------
   // 6. PUBLIC SOCIOLOGY & MEDIA
+  //    format options: "Mention" | "Interview" | "Op-Ed" | "Podcast" | etc.
   // ------------------------------------------------------------------------
   publicSociology: {
-    heading: "Public Sociology",
+    heading: "Public Sociology & Media",
+    introHtml: `Selected media interviews and press coverage of my research. For media inquiries, feel free to reach out at <a href="mailto:ienesatac@gmail.com">ienesatac@gmail.com</a>.`,
     items: [
       {
-        title: "Medyascope interview with Ruşen Çakır",
-        description: "Discussion on common misconceptions about refugees in Turkey [in Turkish].",
-        date: "July 8, 2024",
+        title: "Gen Z is the first generation in history in which men are more religious than women. Why?",
+        outlet: "The Conversation",
+        date: "Jul 21, 2026",
+        format: "Mention",
+        articleUrl: "https://theconversation.com/gen-z-is-the-first-generation-in-history-in-which-men-are-more-religious-than-women-why-286854",
+        syndicationHtml: `(republished in <a href="https://www.sbs.com.au/news/article/gen-z-first-generation-history-men-more-religious-than-women/62xmj4ufk" target="_blank" rel="noopener">SBS World News</a>, Yahoo! News, and other outlets)`,
+        noteHtml: `Cites research in <em>Social Forces</em> (2025) on religious change among young cohorts in Türkiye.`
+      },
+      {
+        title: "Common Misconceptions About Refugees in Türkiye (Türkiye’deki Sığınmacılar Hakkında Doğru Bilinen Yanlışlar)",
+        outlet: "Medyascope",
+        subtitle: "Interview with Ruşen Çakır [in Turkish]",
+        date: "Jul 8, 2024",
+        format: "Interview",
         articleUrl: "https://medyascope.tv/2024/07/08/rusen-cakirin-konugu-enes-atac-turkiyedeki-siginmacilar-hakkinda-dogru-bilinen-yanlislar/",
         youtubeEmbedUrl: "https://www.youtube.com/embed/YOlmoJAWOe4",
         youtubeTitle: "Medyascope interview with Ruşen Çakır on common misconceptions about refugees in Turkey"

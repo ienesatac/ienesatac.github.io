@@ -571,33 +571,69 @@
   }
 
   function renderPublicSociology(main) {
+    main.classList.add("wide");
     const ps = C.publicSociology;
+    const introHtml = ps.introHtml
+      ? `<p class="media-intro">${ps.introHtml}</p>`
+      : "";
+
+    let vidCounter = 0;
     const itemsHtml = (ps.items || [])
       .map((item) => {
         const titleHtml = item.articleUrl
           ? `<a href="${escapeHtml(item.articleUrl)}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a>`
           : escapeHtml(item.title);
 
-        const videoHtml = item.youtubeEmbedUrl
-          ? `
-            <div class="video-responsive">
-              <iframe
-                src="${escapeHtml(item.youtubeEmbedUrl)}"
-                title="${escapeHtml(item.youtubeTitle || item.title)}"
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allowfullscreen>
-              </iframe>
-            </div>
-          `
+        const metaParts = [];
+        if (item.outlet) metaParts.push(`<em class="media-outlet">${escapeHtml(item.outlet)}</em>`);
+        if (item.subtitle) metaParts.push(escapeHtml(item.subtitle));
+        if (item.date) metaParts.push(escapeHtml(item.date));
+
+        const syndication = item.syndicationHtml ? ` ${item.syndicationHtml}` : "";
+        const metaHtml = metaParts.length
+          ? `<p class="media-meta">${metaParts.join(" &middot; ")}${syndication}</p>`
           : "";
+
+        const noteText = item.noteHtml
+          ? item.noteHtml
+          : item.description
+          ? escapeHtml(item.description)
+          : "";
+        const noteHtml = noteText ? `<p class="media-note">${noteText}</p>` : "";
+
+        const formatUpper = String(item.format || "").trim();
+        const isPrimaryTag = /interview|podcast|op-ed|essay/i.test(formatUpper);
+        const badgeHtml = formatUpper
+          ? `<span class="media-format-badge${isPrimaryTag ? " is-highlight" : ""}">${escapeHtml(formatUpper)}</span>`
+          : "";
+
+        let videoActionHtml = "";
+        let videoPanelHtml = "";
+        if (item.youtubeEmbedUrl) {
+          vidCounter += 1;
+          const vidId = `media-vid-${vidCounter}`;
+          videoActionHtml = `
+            <div class="pub-actions">
+              <button type="button" class="pub-btn video-toggle" aria-expanded="false" aria-controls="${vidId}" data-embed="${escapeHtml(item.youtubeEmbedUrl)}" data-title="${escapeHtml(item.youtubeTitle || item.title)}">
+                Watch video &#9656;
+              </button>
+            </div>
+          `;
+          videoPanelHtml = `<div id="${vidId}" class="media-video-drawer" hidden></div>`;
+        }
 
         return `
           <article class="media-card">
-            <h3 class="media-title">${titleHtml}</h3>
-            <p class="media-desc">${escapeHtml(item.description)}${item.date ? ` (${escapeHtml(item.date)})` : ""}</p>
-            ${videoHtml}
+            <div class="media-card-row">
+              <div class="media-card-body">
+                <h3 class="media-title">${titleHtml}</h3>
+                ${metaHtml}
+                ${noteHtml}
+                ${videoActionHtml}
+              </div>
+              ${badgeHtml}
+            </div>
+            ${videoPanelHtml}
           </article>
         `;
       })
@@ -605,8 +641,43 @@
 
     main.innerHTML = `
       <h2 class="page-title">${escapeHtml(ps.heading || "Public Sociology")}</h2>
-      ${itemsHtml}
+      ${introHtml}
+      <div class="media-card-list">
+        ${itemsHtml}
+      </div>
     `;
+
+    main.querySelectorAll(".video-toggle").forEach((btn) => {
+      btn.addEventListener("click", function () {
+        const targetId = btn.getAttribute("aria-controls");
+        const panel = document.getElementById(targetId);
+        if (!panel) return;
+        const isOpen = btn.getAttribute("aria-expanded") === "true";
+        if (isOpen) {
+          btn.setAttribute("aria-expanded", "false");
+          btn.innerHTML = "Watch video &#9656;";
+          panel.hidden = true;
+          panel.innerHTML = "";
+        } else {
+          const embedUrl = btn.getAttribute("data-embed");
+          const embedTitle = btn.getAttribute("data-title");
+          panel.innerHTML = `
+            <div class="video-responsive">
+              <iframe
+                src="${escapeHtml(embedUrl)}"
+                title="${escapeHtml(embedTitle)}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+              </iframe>
+            </div>
+          `;
+          btn.setAttribute("aria-expanded", "true");
+          btn.innerHTML = "Hide video &#9662;";
+          panel.hidden = false;
+        }
+      });
+    });
   }
 
   function renderHighlights(main) {
