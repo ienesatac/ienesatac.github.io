@@ -333,7 +333,7 @@ window.SITE_CONTENT = {
         date: "Jul 21, 2026",
         format: "Mention",
         articleUrl: "https://theconversation.com/gen-z-is-the-first-generation-in-history-in-which-men-are-more-religious-than-women-why-286854",
-        syndicationHtml: `(republished in <a href="https://www.sbs.com.au/news/article/gen-z-first-generation-history-men-more-religious-than-women/62xmj4ufk" target="_blank" rel="noopener">SBS World News</a>, Yahoo! News, and other outlets)`,
+        syndicationHtml: `(republished in <a href="https://www.sbs.com.au/news/article/gen-z-first-generation-history-men-more-religious-than-women/62xmj4ufk" target="_blank" rel="noopener">SBS World News</a>, <a href="https://au.news.yahoo.com/gen-z-first-generation-history-201053229.html" target="_blank" rel="noopener">Yahoo! News</a>, and other outlets)`,
         noteHtml: `Cites research in <em>Social Forces</em> (2025) on religious change among young cohorts in Türkiye.`
       },
       {
@@ -358,6 +358,11 @@ window.SITE_CONTENT = {
       date: "Sep 25, 2026",
       text: `My article, “Health Discourse Regarding Syrian Refugees in Türkiye on X (Formerly Twitter): Longitudinal Sentiment and Stance Analysis,” has been published in the <em>Journal of Medical Internet Research</em>.`,
       link: "https://www.jmir.org/2026/1/e93227"
+    },
+    {
+      date: "Jul 21, 2026",
+      text: `My <em>Social Forces</em> article on religious change in Türkiye was featured in <em>The Conversation</em> (and republished in <em>SBS World News</em>, <em>Yahoo! News</em>, and other outlets).`,
+      link: "https://theconversation.com/gen-z-is-the-first-generation-in-history-in-which-men-are-more-religious-than-women-why-286854"
     },
     {
       date: "Jul 16, 2026",
