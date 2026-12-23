@@ -1,6 +1,5 @@
 /* ==========================================================================
    Ibrahim Enes Atac — Academic Website Stylesheet
-   Inspired by clean minimalist academic layouts (Martin Lukk)
    Built for WCAG AA/AAA contrast, keyboard navigation, and mobile clarity
    ========================================================================== */
 
@@ -244,7 +243,7 @@ h1, h2, h3, h4, h5 {
 }
 
 /* ==========================================================================
-   MAIN TWO-COLUMN LAYOUT (Martin Lukk Style)
+   MAIN TWO-COLUMN LAYOUT
    ========================================================================== */
 .layout-container {
   max-width: var(--max-width);
