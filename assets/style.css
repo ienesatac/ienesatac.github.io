@@ -463,7 +463,7 @@ h1, h2, h3, h4, h5 {
 }
 
 /* ==========================================================================
-   PUBLICATIONS & MULTI-ROW FACET FILTERS (Alexander Kustov Style)
+   PUBLICATIONS & MULTI-ROW FACET FILTERS
    ========================================================================== */
 .pub-filter-panel {
   display: flex;
@@ -805,7 +805,7 @@ h1, h2, h3, h4, h5 {
 }
 
 /* ==========================================================================
-   PUBLIC SOCIOLOGY & MEDIA CARDS (Alexander Kustov Style)
+   PUBLIC SOCIOLOGY & MEDIA CARDS
    ========================================================================== */
 .media-intro {
   font-size: 0.96rem;
