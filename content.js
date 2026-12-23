@@ -230,8 +230,8 @@ window.SITE_CONTENT = {
       methods: ["Survey", "Longitudinal"],
       contexts: ["Türkiye"],
       awards: [
-        "2025 SSSR Distinguished Article Award",
-        "2025 Lombra Outstanding Graduate Research Award"
+        "2025 Distinguished Article Award · Society for the Scientific Study of Religion (SSSR)",
+        "2025 Raymond E. Lombra and Roberta Lombra Outstanding Graduate Research Award · Penn State"
       ],
       pdf: "files/atac-adler-2025-social-forces.pdf",
       doi: "https://doi.org/10.1093/sf/soae102",
@@ -274,7 +274,7 @@ window.SITE_CONTENT = {
       methods: ["Survey", "Multilevel"],
       contexts: ["Cross-National"],
       grants: [
-        "Global Religious Futures Research Grant, Pew Research Center–John Templeton Foundation"
+        "Global Religious Futures Research Grant · Pew Research Center & John Templeton Foundation"
       ]
     },
     {
@@ -288,7 +288,7 @@ window.SITE_CONTENT = {
       methods: ["Survey", "Multilevel"],
       contexts: ["Cross-National"],
       grants: [
-        "McCourtney Institute for Democracy Research Grant"
+        "McCourtney Institute for Democracy Research Grant · Penn State"
       ]
     }
   ],
