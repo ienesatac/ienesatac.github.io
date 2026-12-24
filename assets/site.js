@@ -25,7 +25,8 @@
     moon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
     menu: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
     award: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
-    grant: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`
+    grant: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+    search: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`
   };
 
   // ------------------------------------------------------------------------
@@ -47,11 +48,14 @@
       readMore: "Read more",
       seeAllNews: "See all news",
       publicationsHeading: "Publications",
-      pubFiltersAria: "Publication filters",
+      pubFiltersAria: "Publication search and filters",
+      searchPlaceholder: "Search by keyword, method, journal, or co-author...",
+      searchAria: "Search publications",
+      clearSearchAria: "Clear search",
       filterBy: "Filter by",
-      clearFilters: "Clear filters",
+      clearFilters: "Clear all",
       showingPapers: (shown, total) => `Showing ${shown} of ${total} papers`,
-      noPapersMatch: "No papers match all selected filters.",
+      noPapersMatch: "No papers match the current search and filters.",
       groupPublished: "Peer-Reviewed Journal Articles",
       groupForthcoming: "Forthcoming",
       groupUnderReview: "Under Review",
@@ -80,11 +84,14 @@
       readMore: "İncele",
       seeAllNews: "Tüm haberler",
       publicationsHeading: "Yayınlar",
-      pubFiltersAria: "Yayın filtreleri",
+      pubFiltersAria: "Yayın arama ve filtreleri",
+      searchPlaceholder: "Anahtar kelime, yöntem, dergi veya yazar ara...",
+      searchAria: "Yayınlarda ara",
+      clearSearchAria: "Aramayı temizle",
       filterBy: "Filtrele:",
-      clearFilters: "Filtreleri sıfırla",
-      showingPapers: (shown, total) => `Toplam ${total} çalışmadan ${shown} tanesi gösteriliyor`,
-      noPapersMatch: "Seçilen filtrelerle eşleşen çalışma bulunamadı.",
+      clearFilters: "Tümünü temizle",
+      showingPapers: (shown, total) => `${total} çalışmadan ${shown} tanesi`,
+      noPapersMatch: "Arama ve filtrelerle eşleşen çalışma bulunamadı.",
       groupPublished: "Hakemli Dergi Makaleleri",
       groupForthcoming: "Baskıda",
       groupUnderReview: "Hakem Değerlendirmesinde",
@@ -442,14 +449,79 @@
     `;
   }
 
+  const pubFilterState = {
+    query: "",
+    active: {}
+  };
+
+  function normalizeSearchText(str) {
+    return String(str || "")
+      .replace(/İ/g, "i")
+      .replace(/I/g, "i")
+      .replace(/ı/g, "i")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function buildPubSearchHaystack(pub, filterGroups) {
+    const trOptionLabels = [];
+    filterGroups.forEach((g) => {
+      const vals = Array.isArray(pub[g.key]) ? pub[g.key] : [];
+      vals.forEach((v) => {
+        if (g.options_tr && g.options_tr[v]) {
+          trOptionLabels.push(g.options_tr[v]);
+        }
+      });
+    });
+
+    const raw = [
+      pub.title,
+      pub.title_tr,
+      pub.authors,
+      pub.venue,
+      pub.details,
+      pub.year,
+      pub.abstract,
+      pub.abstract_tr,
+      ...(pub.keywords || []),
+      ...(pub.topics || []),
+      ...(pub.methods || []),
+      ...(pub.contexts || []),
+      ...(pub.awards || []),
+      ...(pub.awards_tr || []),
+      ...(pub.grants || []),
+      ...(pub.grants_tr || []),
+      ...trOptionLabels
+    ].join(" ");
+
+    let hay = normalizeSearchText(raw);
+    // Common dataset & method acronyms referenced by full name in abstracts
+    if (hay.includes("international social survey programme")) hay += " issp";
+    if (hay.includes("european social survey")) hay += " ess";
+    if (hay.includes("general social survey")) hay += " gss";
+    if (hay.includes("ethnic power relations")) hay += " epr";
+    if (hay.includes("age-period-cohort")) hay += " apc";
+    if (hay.includes("turkiye")) hay += " turkey";
+    if (hay.includes("turkey")) hay += " turkiye";
+    return hay;
+  }
+
   function renderPublications(main) {
     main.classList.add("wide");
     const filterGroups = C.publicationFilterGroups || [];
     const totalCount = C.publications.length;
 
-    const activeFilters = {};
     filterGroups.forEach((g) => {
-      activeFilters[g.key] = new Set();
+      if (!pubFilterState.active[g.key]) {
+        pubFilterState.active[g.key] = new Set();
+      }
+    });
+    const activeFilters = pubFilterState.active;
+
+    const searchIndexMap = new Map();
+    C.publications.forEach((pub) => {
+      searchIndexMap.set(pub, buildPubSearchHaystack(pub, filterGroups));
     });
 
     const filterRowsHtml = filterGroups
@@ -461,7 +533,11 @@
               isTr() && group.options_tr && group.options_tr[opt]
                 ? group.options_tr[opt]
                 : opt;
-            return `<button type="button" class="filter-chip" data-group="${escapeHtml(group.key)}" data-value="${escapeHtml(opt)}" aria-pressed="false">${escapeHtml(displayOpt)}</button>`;
+            const optCount = C.publications.filter(
+              (p) => Array.isArray(p[group.key]) && p[group.key].includes(opt)
+            ).length;
+            const isPressed = activeFilters[group.key].has(opt);
+            return `<button type="button" class="filter-chip" data-group="${escapeHtml(group.key)}" data-value="${escapeHtml(opt)}" aria-pressed="${isPressed ? "true" : "false"}">${escapeHtml(displayOpt)} <span class="filter-chip-count">(${optCount})</span></button>`;
           })
           .join("");
         return `
@@ -476,25 +552,61 @@
     main.innerHTML = `
       <h2 class="page-title">${escapeHtml(t().publicationsHeading)}</h2>
       <div class="pub-filter-panel" aria-label="${escapeHtml(t().pubFiltersAria)}">
-        ${filterRowsHtml}
-        <div id="filter-status-bar" class="filter-status-bar" hidden>
-          <span id="pub-status-live" role="status" aria-live="polite"></span>
-          <button type="button" id="clear-filters-btn" class="clear-filters-btn">${escapeHtml(t().clearFilters)}</button>
+        <div class="pub-search-row">
+          <div class="pub-search-wrap">
+            <span class="pub-search-icon">${ICONS.search}</span>
+            <input
+              type="text"
+              role="searchbox"
+              id="pub-search-input"
+              class="pub-search-input"
+              value="${escapeHtml(pubFilterState.query)}"
+              placeholder="${escapeHtml(t().searchPlaceholder)}"
+              aria-label="${escapeHtml(t().searchAria)}"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button
+              type="button"
+              id="pub-search-clear"
+              class="pub-search-clear"
+              aria-label="${escapeHtml(t().clearSearchAria)}"
+              ${pubFilterState.query ? "" : "hidden"}
+            >&times;</button>
+          </div>
+          <div class="pub-search-meta">
+            <span id="pub-status-live" class="pub-status-count" role="status" aria-live="polite"></span>
+            <button type="button" id="clear-filters-btn" class="clear-filters-btn" hidden>${escapeHtml(t().clearFilters)}</button>
+          </div>
+        </div>
+        <div class="pub-filter-rows">
+          ${filterRowsHtml}
         </div>
       </div>
       <div id="pub-groups-container"></div>
     `;
 
     const container = document.getElementById("pub-groups-container");
-    const statusBar = document.getElementById("filter-status-bar");
+    const searchInput = document.getElementById("pub-search-input");
+    const searchClearBtn = document.getElementById("pub-search-clear");
     const liveRegion = document.getElementById("pub-status-live");
     const clearBtn = document.getElementById("clear-filters-btn");
 
     function hasAnyActiveFilter() {
-      return filterGroups.some((g) => activeFilters[g.key].size > 0);
+      return (
+        pubFilterState.query.trim().length > 0 ||
+        filterGroups.some((g) => activeFilters[g.key].size > 0)
+      );
     }
 
     function matchesFilters(pub) {
+      const q = normalizeSearchText(pubFilterState.query.trim());
+      if (q) {
+        const hay = searchIndexMap.get(pub) || "";
+        const tokens = q.split(/\s+/).filter(Boolean);
+        if (!tokens.every((tok) => hay.includes(tok))) return false;
+      }
+
       return filterGroups.every((g) => {
         const selected = activeFilters[g.key];
         if (selected.size === 0) return true;
@@ -693,16 +805,16 @@
         })
         .join("");
 
-      container.innerHTML = groupsHtml || `<p>${escapeHtml(t().noPapersMatch)}</p>`;
+      container.innerHTML = groupsHtml || `<p class="pub-empty-msg">${escapeHtml(t().noPapersMatch)}</p>`;
 
-      if (statusBar && liveRegion) {
-        if (anyActive) {
-          statusBar.hidden = false;
-          liveRegion.textContent = t().showingPapers(filtered.length, totalCount);
-        } else {
-          statusBar.hidden = true;
-          liveRegion.textContent = "";
-        }
+      if (liveRegion) {
+        liveRegion.textContent = t().showingPapers(filtered.length, totalCount);
+      }
+      if (clearBtn) {
+        clearBtn.hidden = !anyActive;
+      }
+      if (searchClearBtn) {
+        searchClearBtn.hidden = pubFilterState.query.length === 0;
       }
 
       container.querySelectorAll(".abs-toggle").forEach((btn) => {
@@ -721,6 +833,30 @@
     }
 
     renderFiltered();
+
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        pubFilterState.query = searchInput.value;
+        renderFiltered();
+      });
+      searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && searchInput.value) {
+          e.preventDefault();
+          pubFilterState.query = "";
+          searchInput.value = "";
+          renderFiltered();
+        }
+      });
+    }
+
+    if (searchClearBtn && searchInput) {
+      searchClearBtn.addEventListener("click", function () {
+        pubFilterState.query = "";
+        searchInput.value = "";
+        searchInput.focus();
+        renderFiltered();
+      });
+    }
 
     main.querySelectorAll(".filter-chip").forEach((chip) => {
       chip.addEventListener("click", function () {
@@ -742,6 +878,8 @@
 
     if (clearBtn) {
       clearBtn.addEventListener("click", function () {
+        pubFilterState.query = "";
+        if (searchInput) searchInput.value = "";
         filterGroups.forEach((g) => activeFilters[g.key].clear());
         main.querySelectorAll(".filter-chip").forEach((chip) => {
           chip.setAttribute("aria-pressed", "false");
