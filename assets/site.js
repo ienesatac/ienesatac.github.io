@@ -67,36 +67,36 @@
     },
     tr: {
       skipToMain: "Ana içeriğe geç",
-      primaryNav: "Ana gezinme menüsü",
-      toggleMenu: "Gezinme menüsünü aç veya kapat",
+      primaryNav: "Ana menü",
+      toggleMenu: "Menüyü aç/kapat",
       switchDark: "Karanlık moda geç",
       switchLight: "Aydınlık moda geç",
       switchLangLabel: "Switch to English version",
       copy: "Kopyala",
       copied: "Kopyalandı",
       copyEmailAria: "E-posta adresini kopyala",
-      socialLinksAria: "Akademik ve iletişim bağlantıları",
-      hostedOn: "GitHub Pages üzerinde barındırılmaktadır",
-      readMore: "Devamını oku",
-      seeAllNews: "Tüm haberleri gör",
+      socialLinksAria: "Akademik profiller ve iletişim",
+      hostedOn: "Altyapı: GitHub Pages",
+      readMore: "İncele",
+      seeAllNews: "Tüm haberler",
       publicationsHeading: "Yayınlar",
       pubFiltersAria: "Yayın filtreleri",
       filterBy: "Filtrele:",
-      clearFilters: "Filtreleri temizle",
-      showingPapers: (shown, total) => `${total} çalışmadan ${shown} tanesi gösteriliyor`,
-      noPapersMatch: "Seçilen tüm filtrelerle eşleşen çalışma bulunamadı.",
+      clearFilters: "Filtreleri sıfırla",
+      showingPapers: (shown, total) => `Toplam ${total} çalışmadan ${shown} tanesi gösteriliyor`,
+      noPapersMatch: "Seçilen filtrelerle eşleşen çalışma bulunamadı.",
       groupPublished: "Hakemli Dergi Makaleleri",
-      groupForthcoming: "Yayımlanacak",
-      groupUnderReview: "Değerlendirmede",
+      groupForthcoming: "Baskıda",
+      groupUnderReview: "Hakem Değerlendirmesinde",
       abstractBtn: "Özet",
       codeDataBtn: "Kod ve Veri",
       syllabusBtn: "Ders İzlencesi (PDF)",
-      watchVideo: "Videoyu izle",
-      hideVideo: "Videoyu gizle",
+      watchVideo: "Yayını izle",
+      hideVideo: "Videoyu kapat",
       cvHeading: "Özgeçmiş (CV)",
       downloadCv: "CV’yi İndir (PDF)",
       openNewTab: "Yeni Sekmede Aç",
-      pdfFallback: "Tarayıcınız gömülü PDF dosyalarını görüntüleyemiyor."
+      pdfFallback: "Tarayıcınız gömülü PDF görüntülemeyi desteklemiyor."
     }
   };
 
@@ -169,9 +169,9 @@
     const pageTitlesTr = {
       home: `${C.profile.name} — Sosyoloji ve Sosyal Veri Analitiği | Penn State`,
       publications: `Yayınlar — ${C.profile.name}`,
-      teaching: `Dersler — ${C.profile.name}`,
+      teaching: `Öğretim — ${C.profile.name}`,
       "public-sociology": `Kamusal Sosyoloji — ${C.profile.name}`,
-      highlights: `Haberler ve Öne Çıkanlar — ${C.profile.name}`,
+      highlights: `Haberler — ${C.profile.name}`,
       cv: `CV — ${C.profile.name}`
     };
     const pageTitlesEn = {
@@ -370,7 +370,7 @@
     const disclaimerHtml = isTr()
       ? `
         <p class="footer-disclaimer">
-          Bu çeviri yapay zekâ desteğiyle hazırlanmıştır. Tereddüt halinde <button type="button" id="footer-switch-en" class="inline-link-btn">İngilizce asıl metne</button> başvurun.
+          Bu sayfanın Türkçe çevirisi yapay zekâ desteğiyle hazırlanmıştır; kesin ifadeler için <button type="button" id="footer-switch-en" class="inline-link-btn">İngilizce aslına</button> bakabilirsiniz.
         </p>
       `
       : "";
