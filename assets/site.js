@@ -23,7 +23,8 @@
     sun: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
     moon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
     menu: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
-    grant: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>`
+    award: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+    grant: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`
   };
 
   function escapeHtml(str) {
@@ -333,16 +334,27 @@
           ? `<p class="pub-venue">${venueParts.join(", ")}</p>`
           : "";
 
-        // Awards & Grants
+        // Awards & Grants (formats "Title · Institution" with bold title + subtle institution)
+        function formatBadgeLabel(raw) {
+          const str = String(raw || "");
+          const sepIdx = str.indexOf(" · ");
+          if (sepIdx !== -1) {
+            const namePart = escapeHtml(str.slice(0, sepIdx));
+            const orgPart = escapeHtml(str.slice(sepIdx + 3));
+            return `<strong class="badge-name">${namePart}</strong> <span class="badge-org">&middot; ${orgPart}</span>`;
+          }
+          return `<strong class="badge-name">${escapeHtml(str)}</strong>`;
+        }
+
         const badgePills = [];
         if (Array.isArray(pub.awards)) {
           pub.awards.forEach((a) => {
-            badgePills.push(`<span class="award-badge">&#9733; ${escapeHtml(a)}</span>`);
+            badgePills.push(`<span class="award-badge">${ICONS.award}<span>${formatBadgeLabel(a)}</span></span>`);
           });
         }
         if (Array.isArray(pub.grants)) {
           pub.grants.forEach((g) => {
-            badgePills.push(`<span class="grant-badge">${ICONS.grant}<span>${escapeHtml(g)}</span></span>`);
+            badgePills.push(`<span class="grant-badge">${ICONS.grant}<span>${formatBadgeLabel(g)}</span></span>`);
           });
         }
         const awardsHtml = badgePills.length
