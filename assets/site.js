@@ -1,6 +1,7 @@
 /* ==========================================================================
    Ibrahim Enes Atac — Site Renderer (assets/site.js)
    Reads window.SITE_CONTENT from content.js and renders accessible HTML
+   Supports instant EN / TR bilingual switching with graceful EN fallback
    ========================================================================== */
 
 (function () {
@@ -27,6 +28,78 @@
     grant: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`
   };
 
+  // ------------------------------------------------------------------------
+  // UI Strings Dictionary (EN & TR)
+  // ------------------------------------------------------------------------
+  const UI = {
+    en: {
+      skipToMain: "Skip to main content",
+      primaryNav: "Primary navigation",
+      toggleMenu: "Toggle navigation menu",
+      switchDark: "Switch to dark mode",
+      switchLight: "Switch to light mode",
+      switchLangLabel: "Türkçe sürüme geç",
+      copy: "Copy",
+      copied: "Copied",
+      copyEmailAria: "Copy email address",
+      socialLinksAria: "Academic and contact links",
+      hostedOn: "Hosted on GitHub Pages",
+      readMore: "Read more",
+      seeAllNews: "See all news",
+      publicationsHeading: "Publications",
+      pubFiltersAria: "Publication filters",
+      filterBy: "Filter by",
+      clearFilters: "Clear filters",
+      showingPapers: (shown, total) => `Showing ${shown} of ${total} papers`,
+      noPapersMatch: "No papers match all selected filters.",
+      groupPublished: "Peer-Reviewed Journal Articles",
+      groupForthcoming: "Forthcoming",
+      groupUnderReview: "Under Review",
+      abstractBtn: "Abstract",
+      codeDataBtn: "Code & Data",
+      syllabusBtn: "Syllabus (PDF)",
+      watchVideo: "Watch video",
+      hideVideo: "Hide video",
+      cvHeading: "Curriculum Vitae",
+      downloadCv: "Download CV (PDF)",
+      openNewTab: "Open in New Tab",
+      pdfFallback: "Your browser cannot display embedded PDFs."
+    },
+    tr: {
+      skipToMain: "Ana içeriğe geç",
+      primaryNav: "Ana gezinme menüsü",
+      toggleMenu: "Gezinme menüsünü aç veya kapat",
+      switchDark: "Karanlık moda geç",
+      switchLight: "Aydınlık moda geç",
+      switchLangLabel: "Switch to English version",
+      copy: "Kopyala",
+      copied: "Kopyalandı",
+      copyEmailAria: "E-posta adresini kopyala",
+      socialLinksAria: "Akademik ve iletişim bağlantıları",
+      hostedOn: "GitHub Pages üzerinde barındırılmaktadır",
+      readMore: "Devamını oku",
+      seeAllNews: "Tüm haberleri gör",
+      publicationsHeading: "Yayınlar",
+      pubFiltersAria: "Yayın filtreleri",
+      filterBy: "Filtrele:",
+      clearFilters: "Filtreleri temizle",
+      showingPapers: (shown, total) => `${total} çalışmadan ${shown} tanesi gösteriliyor`,
+      noPapersMatch: "Seçilen tüm filtrelerle eşleşen çalışma bulunamadı.",
+      groupPublished: "Hakemli Dergi Makaleleri",
+      groupForthcoming: "Yayımlanacak",
+      groupUnderReview: "Değerlendirmede",
+      abstractBtn: "Özet",
+      codeDataBtn: "Kod ve Veri",
+      syllabusBtn: "Ders İzlencesi (PDF)",
+      watchVideo: "Videoyu izle",
+      hideVideo: "Videoyu gizle",
+      cvHeading: "Özgeçmiş (CV)",
+      downloadCv: "CV’yi İndir (PDF)",
+      openNewTab: "Yeni Sekmede Aç",
+      pdfFallback: "Tarayıcınız gömülü PDF dosyalarını görüntüleyemiyor."
+    }
+  };
+
   function escapeHtml(str) {
     return String(str || "")
       .replace(/&/g, "&amp;")
@@ -40,6 +113,98 @@
     const self = escapeHtml(C.profile.authorHighlight);
     if (!self) return escaped;
     return escaped.split(self).join(`<span class="pub-self">${self}</span>`);
+  }
+
+  // ------------------------------------------------------------------------
+  // Language State (?lang=tr or localStorage)
+  // ------------------------------------------------------------------------
+  function detectInitialLang() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qLang = (params.get("lang") || "").toLowerCase();
+      if (qLang === "tr" || qLang === "en") {
+        try {
+          localStorage.setItem("site-lang", qLang);
+        } catch (_) {}
+        return qLang;
+      }
+    } catch (_) {}
+    try {
+      const stored = localStorage.getItem("site-lang");
+      if (stored === "tr" || stored === "en") return stored;
+    } catch (_) {}
+    return "en";
+  }
+
+  let currentLang = detectInitialLang();
+
+  function isTr() {
+    return currentLang === "tr";
+  }
+
+  function t() {
+    return isTr() ? UI.tr : UI.en;
+  }
+
+  function pick(obj, field) {
+    if (!obj) return "";
+    if (isTr() && obj[field + "_tr"]) return obj[field + "_tr"];
+    return obj[field] || "";
+  }
+
+  function withLangHref(href) {
+    if (!href || /^https?:\/\//i.test(href) || /^mailto:/i.test(href) || /\.pdf$/i.test(href)) {
+      return href;
+    }
+    return isTr() ? `${href}?lang=tr` : href;
+  }
+
+  function syncUrlAndDocumentMeta() {
+    document.documentElement.setAttribute("lang", currentLang);
+
+    const skipEl = document.querySelector(".skip-link");
+    if (skipEl) skipEl.textContent = t().skipToMain;
+
+    // Update page <title> cleanly
+    const pageTitlesTr = {
+      home: `${C.profile.name} — Sosyoloji ve Sosyal Veri Analitiği | Penn State`,
+      publications: `Yayınlar — ${C.profile.name}`,
+      teaching: `Dersler — ${C.profile.name}`,
+      "public-sociology": `Kamusal Sosyoloji — ${C.profile.name}`,
+      highlights: `Haberler ve Öne Çıkanlar — ${C.profile.name}`,
+      cv: `CV — ${C.profile.name}`
+    };
+    const pageTitlesEn = {
+      home: `${C.profile.name} — Sociology & Social Data Analytics | Penn State`,
+      publications: `Publications — ${C.profile.name}`,
+      teaching: `Teaching — ${C.profile.name}`,
+      "public-sociology": `Public Sociology — ${C.profile.name}`,
+      highlights: `News & Highlights — ${C.profile.name}`,
+      cv: `CV — ${C.profile.name}`
+    };
+    const currentPageId = document.body.getAttribute("data-page") || "home";
+    document.title = isTr()
+      ? pageTitlesTr[currentPageId] || C.profile.name
+      : pageTitlesEn[currentPageId] || C.profile.name;
+
+    // Keep ?lang=tr reflected in address bar when Turkish is active
+    try {
+      const url = new URL(window.location.href);
+      if (isTr()) {
+        url.searchParams.set("lang", "tr");
+      } else {
+        url.searchParams.delete("lang");
+      }
+      window.history.replaceState({}, "", url.toString());
+    } catch (_) {}
+  }
+
+  function setLang(newLang) {
+    currentLang = newLang === "tr" ? "tr" : "en";
+    try {
+      localStorage.setItem("site-lang", currentLang);
+    } catch (_) {}
+    renderAll();
   }
 
   // ------------------------------------------------------------------------
@@ -65,9 +230,10 @@
     const btn = document.getElementById("theme-toggle");
     if (!btn) return;
     const isDark = getCurrentTheme() === "dark";
+    const label = isDark ? t().switchLight : t().switchDark;
     btn.innerHTML = isDark ? ICONS.sun : ICONS.moon;
-    btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
-    btn.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
   }
 
   // ------------------------------------------------------------------------
@@ -82,19 +248,26 @@
     const navItems = C.navigation
       .map((item) => {
         const currentAttr = item.id === currentPage ? ` aria-current="page"` : "";
-        return `<li><a class="nav-link" href="${escapeHtml(item.href)}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
+        const label = pick(item, "label");
+        return `<li><a class="nav-link" href="${escapeHtml(withLangHref(item.href))}"${currentAttr}>${escapeHtml(label)}</a></li>`;
       })
       .join("");
 
+    const enClass = isTr() ? "lang-opt" : "lang-opt is-active";
+    const trClass = isTr() ? "lang-opt is-active" : "lang-opt";
+
     header.innerHTML = `
       <div class="header-inner">
-        <a class="site-brand" href="index.html">${escapeHtml(C.profile.name)}</a>
+        <a class="site-brand" href="${escapeHtml(withLangHref("index.html"))}">${escapeHtml(C.profile.name)}</a>
         <div class="header-controls">
-          <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
+          <nav id="site-nav" class="site-nav" aria-label="${escapeHtml(t().primaryNav)}">
             <ul class="nav-list">${navItems}</ul>
           </nav>
-          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to dark mode"></button>
-          <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="site-nav">
+          <button id="lang-toggle" class="lang-toggle-btn" type="button" aria-label="${escapeHtml(t().switchLangLabel)}" title="${escapeHtml(t().switchLangLabel)}">
+            <span class="${enClass}">EN</span><span class="lang-sep">/</span><span class="${trClass}">TR</span>
+          </button>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="${escapeHtml(t().switchDark)}"></button>
+          <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-label="${escapeHtml(t().toggleMenu)}" aria-expanded="false" aria-controls="site-nav">
             ${ICONS.menu}
           </button>
         </div>
@@ -102,6 +275,13 @@
     `;
 
     updateThemeButton();
+
+    const langBtn = document.getElementById("lang-toggle");
+    if (langBtn) {
+      langBtn.addEventListener("click", function () {
+        setLang(isTr() ? "en" : "tr");
+      });
+    }
 
     const themeBtn = document.getElementById("theme-toggle");
     if (themeBtn) {
@@ -130,13 +310,13 @@
         const icon = ICONS[item.icon] || ICONS.cv;
         const isExternal = /^https?:\/\//i.test(item.url) || /\.pdf$/i.test(item.url);
         const extAttrs = isExternal ? ` target="_blank" rel="noopener"` : "";
-        const text = escapeHtml(item.display || item.label);
+        const text = escapeHtml(item.display || pick(item, "label"));
 
         if (item.icon === "email" && p.email) {
           return `
             <li class="profile-link-row">
               <a class="profile-link" href="${escapeHtml(item.url)}">${icon}<span>${text}</span></a>
-              <button type="button" class="copy-email-btn" data-email="${escapeHtml(p.email)}" aria-label="Copy email address ${escapeHtml(p.email)}">Copy</button>
+              <button type="button" class="copy-email-btn" data-email="${escapeHtml(p.email)}" aria-label="${escapeHtml(t().copyEmailAria)} ${escapeHtml(p.email)}">${escapeHtml(t().copy)}</button>
             </li>
           `;
         }
@@ -152,18 +332,18 @@
     aside.innerHTML = `
       <div class="profile-card-inner">
         <div class="avatar-wrap">
-          <img class="profile-avatar" src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.avatarAlt)}" width="164" height="164" />
+          <img class="profile-avatar" src="${escapeHtml(p.avatar)}" alt="${escapeHtml(pick(p, "avatarAlt"))}" width="164" height="164" />
         </div>
         <div>
           <h1 class="profile-name">${escapeHtml(p.name)}</h1>
-          <p class="profile-role">${escapeHtml(p.role)}</p>
+          <p class="profile-role">${escapeHtml(pick(p, "role"))}</p>
           <p class="profile-affiliation">
-            <a href="${escapeHtml(p.departmentUrl)}" target="_blank" rel="noopener">${escapeHtml(p.department)}</a><br />
-            <a href="${escapeHtml(p.institutionUrl)}" target="_blank" rel="noopener">${escapeHtml(p.institution)}</a>
+            <a href="${escapeHtml(p.departmentUrl)}" target="_blank" rel="noopener">${escapeHtml(pick(p, "department"))}</a><br />
+            <a href="${escapeHtml(p.institutionUrl)}" target="_blank" rel="noopener">${escapeHtml(pick(p, "institution"))}</a>
           </p>
         </div>
       </div>
-      <ul class="profile-links" aria-label="Academic and contact links">
+      <ul class="profile-links" aria-label="${escapeHtml(t().socialLinksAria)}">
         ${linksHtml}
       </ul>
     `;
@@ -173,10 +353,9 @@
       copyBtn.addEventListener("click", function () {
         const email = copyBtn.getAttribute("data-email");
         navigator.clipboard.writeText(email).then(function () {
-          const prev = copyBtn.textContent;
-          copyBtn.textContent = "Copied";
+          copyBtn.textContent = t().copied;
           setTimeout(function () {
-            copyBtn.textContent = prev;
+            copyBtn.textContent = t().copy;
           }, 1800);
         });
       });
@@ -187,12 +366,31 @@
     const footer = document.getElementById("site-footer");
     if (!footer) return;
     const year = new Date().getFullYear();
+
+    const disclaimerHtml = isTr()
+      ? `
+        <p class="footer-disclaimer">
+          Bu çeviri yapay zekâ desteğiyle hazırlanmıştır. Tereddüt halinde <button type="button" id="footer-switch-en" class="inline-link-btn">İngilizce asıl metne</button> başvurun.
+        </p>
+      `
+      : "";
+
     footer.innerHTML = `
-      <div class="footer-inner">
-        <span>&copy; ${year} ${escapeHtml(C.profile.name)}</span>
-        <span>Hosted on GitHub Pages</span>
+      <div class="footer-inner-wrap">
+        ${disclaimerHtml}
+        <div class="footer-inner">
+          <span>&copy; ${year} ${escapeHtml(C.profile.name)}</span>
+          <span>${escapeHtml(t().hostedOn)}</span>
+        </div>
       </div>
     `;
+
+    const switchEnBtn = document.getElementById("footer-switch-en");
+    if (switchEnBtn) {
+      switchEnBtn.addEventListener("click", function () {
+        setLang("en");
+      });
+    }
   }
 
   // ------------------------------------------------------------------------
@@ -203,13 +401,15 @@
       <ul class="news-list">
         ${items
           .map((item) => {
+            const dateStr = pick(item, "date");
+            const bodyHtml = pick(item, "text");
             const moreLink = item.link
-              ? ` <a class="news-more-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener">Read more &rarr;</a>`
+              ? ` <a class="news-more-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener">${escapeHtml(t().readMore)} &rarr;</a>`
               : "";
             return `
               <li class="news-item">
-                <span class="news-date">${escapeHtml(item.date)}</span>
-                <div class="news-body">${item.text}${moreLink}</div>
+                <span class="news-date">${escapeHtml(dateStr)}</span>
+                <div class="news-body">${bodyHtml}${moreLink}</div>
               </li>
             `;
           })
@@ -222,20 +422,21 @@
   // Page Renderers
   // ------------------------------------------------------------------------
   function renderHome(main) {
-    const bioHtml = C.bioParagraphs.map((p) => `<p>${p}</p>`).join("");
+    const paragraphs = isTr() && Array.isArray(C.bioParagraphs_tr) ? C.bioParagraphs_tr : C.bioParagraphs;
+    const bioHtml = paragraphs.map((p) => `<p>${p}</p>`).join("");
     const recentNews = C.news.slice(0, C.homeNewsCount || 5);
 
     main.innerHTML = `
       <section aria-labelledby="about-heading">
-        <h2 id="about-heading" class="page-title">${escapeHtml(C.aboutHeading)}</h2>
+        <h2 id="about-heading" class="page-title">${escapeHtml(pick(C, "aboutHeading"))}</h2>
         <div class="bio-prose">${bioHtml}</div>
       </section>
 
       <section aria-labelledby="recent-news-heading">
-        <h2 id="recent-news-heading" class="section-heading">${escapeHtml(C.homeNewsHeading)}</h2>
+        <h2 id="recent-news-heading" class="section-heading">${escapeHtml(pick(C, "homeNewsHeading"))}</h2>
         ${renderNewsList(recentNews)}
         <div class="see-all-wrap">
-          <a class="see-all-link" href="highlights.html">See all news &rarr;</a>
+          <a class="see-all-link" href="${escapeHtml(withLangHref("highlights.html"))}">${escapeHtml(t().seeAllNews)} &rarr;</a>
         </div>
       </section>
     `;
@@ -246,7 +447,6 @@
     const filterGroups = C.publicationFilterGroups || [];
     const totalCount = C.publications.length;
 
-    // Active selections keyed by group.key -> Set of selected option strings
     const activeFilters = {};
     filterGroups.forEach((g) => {
       activeFilters[g.key] = new Set();
@@ -254,15 +454,19 @@
 
     const filterRowsHtml = filterGroups
       .map((group) => {
+        const groupLabel = pick(group, "label");
         const pillsHtml = (group.options || [])
-          .map(
-            (opt) =>
-              `<button type="button" class="filter-chip" data-group="${escapeHtml(group.key)}" data-value="${escapeHtml(opt)}" aria-pressed="false">${escapeHtml(opt)}</button>`
-          )
+          .map((opt) => {
+            const displayOpt =
+              isTr() && group.options_tr && group.options_tr[opt]
+                ? group.options_tr[opt]
+                : opt;
+            return `<button type="button" class="filter-chip" data-group="${escapeHtml(group.key)}" data-value="${escapeHtml(opt)}" aria-pressed="false">${escapeHtml(displayOpt)}</button>`;
+          })
           .join("");
         return `
-          <div class="filter-group-row" role="group" aria-label="Filter by ${escapeHtml(group.label)}">
-            <span class="filter-group-label">${escapeHtml(group.label)}:</span>
+          <div class="filter-group-row" role="group" aria-label="${escapeHtml(t().filterBy)} ${escapeHtml(groupLabel)}">
+            <span class="filter-group-label">${escapeHtml(groupLabel)}:</span>
             ${pillsHtml}
           </div>
         `;
@@ -270,12 +474,12 @@
       .join("");
 
     main.innerHTML = `
-      <h2 class="page-title">Publications</h2>
-      <div class="pub-filter-panel" aria-label="Publication filters">
+      <h2 class="page-title">${escapeHtml(t().publicationsHeading)}</h2>
+      <div class="pub-filter-panel" aria-label="${escapeHtml(t().pubFiltersAria)}">
         ${filterRowsHtml}
         <div id="filter-status-bar" class="filter-status-bar" hidden>
           <span id="pub-status-live" role="status" aria-live="polite"></span>
-          <button type="button" id="clear-filters-btn" class="clear-filters-btn">Clear filters</button>
+          <button type="button" id="clear-filters-btn" class="clear-filters-btn">${escapeHtml(t().clearFilters)}</button>
         </div>
       </div>
       <div id="pub-groups-container"></div>
@@ -291,7 +495,6 @@
     }
 
     function matchesFilters(pub) {
-      // OR within each active group, AND across active groups
       return filterGroups.every((g) => {
         const selected = activeFilters[g.key];
         if (selected.size === 0) return true;
@@ -300,8 +503,6 @@
       });
     }
 
-    // Assign permanent reverse-chronological numbers (N .. 1) to published articles
-    // so Paper #1 is the earliest publication and numbers stay fixed when filtering.
     const allPublished = C.publications.filter((p) => p.status === "published");
     const pubNumberMap = new Map();
     allPublished.forEach((pub, idx) => {
@@ -313,9 +514,9 @@
       const filtered = C.publications.filter(matchesFilters);
 
       const groups = [
-        { key: "published", label: "Peer-Reviewed Journal Articles" },
-        { key: "forthcoming", label: "Forthcoming" },
-        { key: "under_review", label: "Under Review" }
+        { key: "published", label: t().groupPublished },
+        { key: "forthcoming", label: t().groupForthcoming },
+        { key: "under_review", label: t().groupUnderReview }
       ];
 
       let absCounter = 0;
@@ -325,7 +526,6 @@
         const absId = `pub-abs-${absCounter}`;
         const pubNum = pubNumberMap.get(pub);
 
-        // Venue line
         const venueParts = [];
         if (pub.venue) venueParts.push(`<em>${escapeHtml(pub.venue)}</em>`);
         if (pub.details) venueParts.push(escapeHtml(pub.details));
@@ -334,7 +534,6 @@
           ? `<p class="pub-venue">${venueParts.join(", ")}</p>`
           : "";
 
-        // Awards & Grants (formats "Title · Institution" with bold title + subtle institution)
         function formatBadgeLabel(raw) {
           const str = String(raw || "");
           const sepIdx = str.indexOf(" · ");
@@ -346,14 +545,17 @@
           return `<strong class="badge-name">${escapeHtml(str)}</strong>`;
         }
 
+        const awardsSource = isTr() && Array.isArray(pub.awards_tr) ? pub.awards_tr : pub.awards;
+        const grantsSource = isTr() && Array.isArray(pub.grants_tr) ? pub.grants_tr : pub.grants;
+
         const badgePills = [];
-        if (Array.isArray(pub.awards)) {
-          pub.awards.forEach((a) => {
+        if (Array.isArray(awardsSource)) {
+          awardsSource.forEach((a) => {
             badgePills.push(`<span class="award-badge">${ICONS.award}<span>${formatBadgeLabel(a)}</span></span>`);
           });
         }
-        if (Array.isArray(pub.grants)) {
-          pub.grants.forEach((g) => {
+        if (Array.isArray(grantsSource)) {
+          grantsSource.forEach((g) => {
             badgePills.push(`<span class="grant-badge">${ICONS.grant}<span>${formatBadgeLabel(g)}</span></span>`);
           });
         }
@@ -361,26 +563,27 @@
           ? `<div class="pub-awards">${badgePills.join("")}</div>`
           : "";
 
-        // Action buttons
+        const abstractSource = pick(pub, "abstract");
+
         const actions = [];
-        if (pub.abstract) {
+        if (abstractSource) {
           actions.push(
-            `<button type="button" class="pub-btn abs-toggle" aria-expanded="false" aria-controls="${absId}">Abstract &#9656;</button>`
+            `<button type="button" class="pub-btn abs-toggle" aria-expanded="false" aria-controls="${absId}">${escapeHtml(t().abstractBtn)} &#9656;</button>`
           );
         }
         if (pub.pdf) {
           actions.push(
-            `<a class="pub-btn" href="${escapeHtml(pub.pdf)}" target="_blank" rel="noopener" aria-label="PDF for ${escapeHtml(pub.title)}">PDF</a>`
+            `<a class="pub-btn" href="${escapeHtml(pub.pdf)}" target="_blank" rel="noopener" aria-label="PDF: ${escapeHtml(pub.title)}">PDF</a>`
           );
         }
         if (pub.doi) {
           actions.push(
-            `<a class="pub-btn" href="${escapeHtml(pub.doi)}" target="_blank" rel="noopener" aria-label="Journal DOI link for ${escapeHtml(pub.title)}">DOI</a>`
+            `<a class="pub-btn" href="${escapeHtml(pub.doi)}" target="_blank" rel="noopener" aria-label="DOI: ${escapeHtml(pub.title)}">DOI</a>`
           );
         }
         if (pub.code) {
           actions.push(
-            `<a class="pub-btn" href="${escapeHtml(pub.code)}" target="_blank" rel="noopener">Code &amp; Data</a>`
+            `<a class="pub-btn" href="${escapeHtml(pub.code)}" target="_blank" rel="noopener">${escapeHtml(t().codeDataBtn)}</a>`
           );
         }
 
@@ -388,28 +591,34 @@
           ? `<div class="pub-actions">${actions.join("")}</div>`
           : "";
 
-        const abstractParagraphs = pub.abstract
-          ? pub.abstract
+        const abstractParagraphs = abstractSource
+          ? abstractSource
               .split(/\n\s*\n/)
               .map((para) => `<p>${escapeHtml(para.trim())}</p>`)
               .join("")
           : "";
 
-        const abstractHtml = pub.abstract
+        const abstractHtml = abstractSource
           ? `<div id="${absId}" class="pub-abstract" hidden>${abstractParagraphs}</div>`
           : "";
 
         const primaryLink = pub.doi || pub.pdf || "";
-        const titleHtml = primaryLink
-          ? `<a href="${escapeHtml(primaryLink)}" target="_blank" rel="noopener">${escapeHtml(pub.title)}</a>`
-          : escapeHtml(pub.title);
+        const displayTitle = isTr() && pub.title_tr ? pub.title_tr : pub.title;
+        const origSubtitle =
+          isTr() && pub.title_tr && pub.title_tr !== pub.title
+            ? ` <span class="pub-orig-title">(${escapeHtml(pub.title)})</span>`
+            : "";
+
+        const linkedTitle = primaryLink
+          ? `<a href="${escapeHtml(primaryLink)}" target="_blank" rel="noopener">${escapeHtml(displayTitle)}</a>${origSubtitle}`
+          : `${escapeHtml(displayTitle)}${origSubtitle}`;
 
         if (pubNum) {
           return `
             <li class="pub-item is-numbered">
               <span class="pub-num">${pubNum}.</span>
               <div class="pub-item-body">
-                <${titleTag} class="pub-title">${titleHtml}</${titleTag}>
+                <${titleTag} class="pub-title">${linkedTitle}</${titleTag}>
                 <p class="pub-authors">${formatAuthors(pub.authors)}</p>
                 ${venueHtml}
                 ${awardsHtml}
@@ -422,7 +631,7 @@
 
         return `
           <li class="pub-item">
-            <${titleTag} class="pub-title">${titleHtml}</${titleTag}>
+            <${titleTag} class="pub-title">${linkedTitle}</${titleTag}>
             <p class="pub-authors">${formatAuthors(pub.authors)}</p>
             ${venueHtml}
             ${awardsHtml}
@@ -437,7 +646,6 @@
           const items = filtered.filter((p) => p.status === group.key);
           if (!items.length) return "";
 
-          // Group published articles by year (descending: 2026, 2025, ...)
           if (group.key === "published") {
             const yearBuckets = [];
             const yearMap = new Map();
@@ -485,19 +693,18 @@
         })
         .join("");
 
-      container.innerHTML = groupsHtml || `<p>No papers match all selected filters.</p>`;
+      container.innerHTML = groupsHtml || `<p>${escapeHtml(t().noPapersMatch)}</p>`;
 
       if (statusBar && liveRegion) {
         if (anyActive) {
           statusBar.hidden = false;
-          liveRegion.textContent = `Showing ${filtered.length} of ${totalCount} papers`;
+          liveRegion.textContent = t().showingPapers(filtered.length, totalCount);
         } else {
           statusBar.hidden = true;
           liveRegion.textContent = "";
         }
       }
 
-      // Wire abstract toggles
       container.querySelectorAll(".abs-toggle").forEach((btn) => {
         btn.addEventListener("click", function () {
           const targetId = btn.getAttribute("aria-controls");
@@ -505,7 +712,9 @@
           if (!panel) return;
           const isOpen = btn.getAttribute("aria-expanded") === "true";
           btn.setAttribute("aria-expanded", isOpen ? "false" : "true");
-          btn.innerHTML = isOpen ? "Abstract &#9656;" : "Abstract &#9662;";
+          btn.innerHTML = isOpen
+            ? `${escapeHtml(t().abstractBtn)} &#9656;`
+            : `${escapeHtml(t().abstractBtn)} &#9662;`;
           panel.hidden = isOpen;
         });
       });
@@ -543,31 +752,38 @@
   }
 
   function renderTeaching(main) {
-    const t = C.teaching;
-    const coursesHtml = (t.courses || [])
+    const tData = C.teaching;
+    const coursesHtml = (tData.courses || [])
       .map((course) => {
         const syllabusBtn = course.syllabus
-          ? `<div class="pub-actions"><a class="pub-btn" href="${escapeHtml(course.syllabus)}" target="_blank" rel="noopener">Syllabus (PDF)</a></div>`
+          ? `<div class="pub-actions"><a class="pub-btn" href="${escapeHtml(course.syllabus)}" target="_blank" rel="noopener">${escapeHtml(t().syllabusBtn)}</a></div>`
           : "";
 
+        const evalsSource =
+          isTr() && Array.isArray(course.evaluations_tr)
+            ? course.evaluations_tr
+            : course.evaluations;
+
         const evalsHtml =
-          Array.isArray(course.evaluations) && course.evaluations.length
+          Array.isArray(evalsSource) && evalsSource.length
             ? `
-              <h4 class="eval-heading">${escapeHtml(course.evaluationsHeading || "Student Evaluations")}</h4>
+              <h4 class="eval-heading">${escapeHtml(pick(course, "evaluationsHeading") || "Student Evaluations")}</h4>
               <div class="eval-list">
-                ${course.evaluations
+                ${evalsSource
                   .map((quote) => `<blockquote class="eval-quote">“${escapeHtml(quote)}”</blockquote>`)
                   .join("")}
               </div>
             `
             : "";
 
+        const inst = pick(course, "institution");
+
         return `
           <article class="course-card">
             <div class="course-header">
-              <p class="course-role">${escapeHtml(course.role)}</p>
-              <h3 class="course-title">${escapeHtml(course.code)}: ${escapeHtml(course.title)}</h3>
-              <p class="course-meta">${escapeHtml(course.term)}${course.institution ? ` &middot; ${escapeHtml(course.institution)}` : ""}</p>
+              <p class="course-role">${escapeHtml(pick(course, "role"))}</p>
+              <h3 class="course-title">${escapeHtml(course.code)}: ${escapeHtml(pick(course, "title"))}</h3>
+              <p class="course-meta">${escapeHtml(pick(course, "term"))}${inst ? ` &middot; ${escapeHtml(inst)}` : ""}</p>
               ${syllabusBtn}
             </div>
             ${evalsHtml}
@@ -577,7 +793,7 @@
       .join("");
 
     main.innerHTML = `
-      <h2 class="page-title">${escapeHtml(t.heading || "Teaching")}</h2>
+      <h2 class="page-title">${escapeHtml(pick(tData, "heading") || "Teaching")}</h2>
       ${coursesHtml}
     `;
   }
@@ -585,38 +801,40 @@
   function renderPublicSociology(main) {
     main.classList.add("wide");
     const ps = C.publicSociology;
-    const introHtml = ps.introHtml
-      ? `<p class="media-intro">${ps.introHtml}</p>`
-      : "";
+    const introStr = pick(ps, "introHtml");
+    const introHtml = introStr ? `<p class="media-intro">${introStr}</p>` : "";
 
     let vidCounter = 0;
     const itemsHtml = (ps.items || [])
       .map((item) => {
+        const displayTitle = pick(item, "title");
         const titleHtml = item.articleUrl
-          ? `<a href="${escapeHtml(item.articleUrl)}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a>`
-          : escapeHtml(item.title);
+          ? `<a href="${escapeHtml(item.articleUrl)}" target="_blank" rel="noopener">${escapeHtml(displayTitle)}</a>`
+          : escapeHtml(displayTitle);
 
         const metaParts = [];
         if (item.outlet) metaParts.push(`<em class="media-outlet">${escapeHtml(item.outlet)}</em>`);
-        if (item.subtitle) metaParts.push(escapeHtml(item.subtitle));
-        if (item.date) metaParts.push(escapeHtml(item.date));
+        const sub = pick(item, "subtitle");
+        if (sub) metaParts.push(escapeHtml(sub));
+        const dt = pick(item, "date");
+        if (dt) metaParts.push(escapeHtml(dt));
 
-        const syndication = item.syndicationHtml ? ` ${item.syndicationHtml}` : "";
+        const synd = pick(item, "syndicationHtml");
+        const syndication = synd ? ` ${synd}` : "";
         const metaHtml = metaParts.length
           ? `<p class="media-meta">${metaParts.join(" &middot; ")}${syndication}</p>`
           : "";
 
-        const noteText = item.noteHtml
-          ? item.noteHtml
-          : item.description
-          ? escapeHtml(item.description)
-          : "";
+        const noteStr = pick(item, "noteHtml");
+        const descStr = pick(item, "description");
+        const noteText = noteStr ? noteStr : descStr ? escapeHtml(descStr) : "";
         const noteHtml = noteText ? `<p class="media-note">${noteText}</p>` : "";
 
-        const formatUpper = String(item.format || "").trim();
-        const isPrimaryTag = /interview|podcast|op-ed|essay/i.test(formatUpper);
-        const badgeHtml = formatUpper
-          ? `<span class="media-format-badge${isPrimaryTag ? " is-highlight" : ""}">${escapeHtml(formatUpper)}</span>`
+        const rawFormat = String(item.format || "").trim();
+        const displayFormat = String(pick(item, "format") || "").trim();
+        const isPrimaryTag = /interview|podcast|op-ed|essay/i.test(rawFormat);
+        const badgeHtml = displayFormat
+          ? `<span class="media-format-badge${isPrimaryTag ? " is-highlight" : ""}">${escapeHtml(displayFormat)}</span>`
           : "";
 
         let videoActionHtml = "";
@@ -626,8 +844,8 @@
           const vidId = `media-vid-${vidCounter}`;
           videoActionHtml = `
             <div class="pub-actions">
-              <button type="button" class="pub-btn video-toggle" aria-expanded="false" aria-controls="${vidId}" data-embed="${escapeHtml(item.youtubeEmbedUrl)}" data-title="${escapeHtml(item.youtubeTitle || item.title)}">
-                Watch video &#9656;
+              <button type="button" class="pub-btn video-toggle" aria-expanded="false" aria-controls="${vidId}" data-embed="${escapeHtml(item.youtubeEmbedUrl)}" data-title="${escapeHtml(item.youtubeTitle || displayTitle)}">
+                ${escapeHtml(t().watchVideo)} &#9656;
               </button>
             </div>
           `;
@@ -652,7 +870,7 @@
       .join("");
 
     main.innerHTML = `
-      <h2 class="page-title">${escapeHtml(ps.heading || "Public Sociology")}</h2>
+      <h2 class="page-title">${escapeHtml(pick(ps, "heading") || "Public Sociology")}</h2>
       ${introHtml}
       <div class="media-card-list">
         ${itemsHtml}
@@ -667,7 +885,7 @@
         const isOpen = btn.getAttribute("aria-expanded") === "true";
         if (isOpen) {
           btn.setAttribute("aria-expanded", "false");
-          btn.innerHTML = "Watch video &#9656;";
+          btn.innerHTML = `${escapeHtml(t().watchVideo)} &#9656;`;
           panel.hidden = true;
           panel.innerHTML = "";
         } else {
@@ -685,7 +903,7 @@
             </div>
           `;
           btn.setAttribute("aria-expanded", "true");
-          btn.innerHTML = "Hide video &#9662;";
+          btn.innerHTML = `${escapeHtml(t().hideVideo)} &#9662;`;
           panel.hidden = false;
         }
       });
@@ -694,7 +912,7 @@
 
   function renderHighlights(main) {
     main.innerHTML = `
-      <h2 class="page-title">${escapeHtml(C.newsHeading || "News & Highlights")}</h2>
+      <h2 class="page-title">${escapeHtml(pick(C, "newsHeading") || "News & Highlights")}</h2>
       ${renderNewsList(C.news)}
     `;
   }
@@ -703,33 +921,39 @@
     main.classList.add("wide");
     const cvUrl = escapeHtml(C.profile.cvPdf);
     main.innerHTML = `
-      <h2 class="page-title">Curriculum Vitae</h2>
+      <h2 class="page-title">${escapeHtml(t().cvHeading)}</h2>
       <div class="cv-toolbar">
-        <a class="primary-btn" href="${cvUrl}" download="Ibrahim_Enes_Atac_CV.pdf">Download CV (PDF)</a>
-        <a class="secondary-btn" href="${cvUrl}" target="_blank" rel="noopener">Open in New Tab &nearr;</a>
+        <a class="primary-btn" href="${cvUrl}" download="Ibrahim_Enes_Atac_CV.pdf">${escapeHtml(t().downloadCv)}</a>
+        <a class="secondary-btn" href="${cvUrl}" target="_blank" rel="noopener">${escapeHtml(t().openNewTab)} &nearr;</a>
       </div>
       <div class="cv-frame-wrap">
         <iframe src="${cvUrl}#navpanes=0&amp;view=FitH" title="Curriculum Vitae of ${escapeHtml(C.profile.name)}">
-          <p>Your browser cannot display embedded PDFs. <a href="${cvUrl}">Download the CV (PDF)</a>.</p>
+          <p>${escapeHtml(t().pdfFallback)} <a href="${cvUrl}">${escapeHtml(t().downloadCv)}</a>.</p>
         </iframe>
       </div>
     `;
   }
 
   // ------------------------------------------------------------------------
-  // Initialize
+  // Initialize & Full Re-render on Language Toggle
   // ------------------------------------------------------------------------
-  renderHeader();
-  renderSidebar();
-  renderFooter();
+  function renderAll() {
+    syncUrlAndDocumentMeta();
+    renderHeader();
+    renderSidebar();
+    renderFooter();
 
-  const mainEl = document.getElementById("main-content");
-  if (mainEl) {
-    if (currentPage === "home") renderHome(mainEl);
-    else if (currentPage === "publications") renderPublications(mainEl);
-    else if (currentPage === "teaching") renderTeaching(mainEl);
-    else if (currentPage === "public-sociology") renderPublicSociology(mainEl);
-    else if (currentPage === "highlights") renderHighlights(mainEl);
-    else if (currentPage === "cv") renderCv(mainEl);
+    const mainEl = document.getElementById("main-content");
+    if (mainEl) {
+      mainEl.classList.remove("wide");
+      if (currentPage === "home") renderHome(mainEl);
+      else if (currentPage === "publications") renderPublications(mainEl);
+      else if (currentPage === "teaching") renderTeaching(mainEl);
+      else if (currentPage === "public-sociology") renderPublicSociology(mainEl);
+      else if (currentPage === "highlights") renderHighlights(mainEl);
+      else if (currentPage === "cv") renderCv(mainEl);
+    }
   }
+
+  renderAll();
 })();
