@@ -113,7 +113,7 @@ window.SITE_CONTENT = {
     `My research has been published or is forthcoming in <em>Social Forces</em>, <em>Socius</em>, <em>Demography</em>, <em>Social Science Quarterly</em>, <em>Current Sociology</em>, <em>International Journal of Comparative Sociology</em>, and <em>Journal of Medical Internet Research</em>, and has been featured in several media outlets. Feel free to explore this website for more details about my research.`
   ],
   bioParagraphs_tr: [
-    `Araştırmalarımda genel olarak nicel ve hesaplamalı yöntemler kullanarak gruplararası ilişkiler, göç, kültür ve siyaset gibi konular üzerine yoğunlaşmaktayım. Temelde toplumdaki grup sınırlarının farklı bağlamlarda nasıl kurulduğunu, müzakere edildiğini ve siyasallaştığını incelemekteyim. Bu teorik sorudan yola çıkarak çalışmalarım birbirini tamamlayan iki ana eksende ilerlemektedir: (1) gruplararası ilişkiler ve göçmen karşıtı tutumların ülkelerarası karşılaştırmalı analizi; (2) milliyetçilik ve siyasi ideolojilerin insanların günlük hayatta sosyal meselelere yönelik tutumlarını ve elit söylemini nasıl biçimlendirdiği. Bu iki ana eksenin yanı sıra, bilimsel bilgi üretimindeki uzun dönemli dönüşümleri ve bilime duyulan kamusal güveni ülkelerarası düzlemde inceleyen ortak çalışmalar da yürütmekteyim.`,
+    `Araştırmalarımda genel olarak nicel ve hesaplamalı yöntemler kullanarak gruplararası ilişkiler, göç, kültür ve siyaset gibi konular üzerine yoğunlaşmaktayım. Temelde toplumdaki grup sınırlarının farklı bağlamlarda nasıl kurulduğunu, müzakere edildiğini ve siyasallaştığını incelemekteyim. Bu teorik sorulardan yola çıkarak çalışmalarım birbirini tamamlayan iki ana eksende ilerlemektedir: (1) gruplararası ilişkiler ve göçmen karşıtı tutumların ülkelerarası karşılaştırmalı analizi; (2) milliyetçilik ve siyasi ideolojilerin insanların günlük hayatta sosyal meselelere yönelik tutumlarını ve elit söylemini nasıl biçimlendirdiği. Bu iki ana eksenin yanı sıra, bilimsel bilgi üretimindeki uzun dönemli dönüşümleri ve bilime duyulan kamusal güveni ülkelerarası düzlemde inceleyen ortak çalışmalar da yürütmekteyim.`,
 
     `Yakın zamanda <em>Social Forces</em>’ta yayımlanan <a href="https://academic.oup.com/sf/article-abstract/103/3/1144/7716415" target="_blank" rel="noopener">Religious Rebound, Political Backlash, and the Youngest Cohort: Understanding Religious Change in Turkey</a> başlıklı makalem, <a href="https://sssreligion.org/awards-grants/distinguished-article-award/" target="_blank" rel="noopener">Society for the Scientific Study of Religion (SSSR) tarafından verilen 2025 En İyi Makale Ödülü’ne</a> layık görüldü. Aynı çalışma, Pennsylvania State Üniversitesi’nde sosyal bilimler alanında bir lisansüstü öğrencinin yayımladığı en iyi makaleye verilen 2025 Lombra Lisansüstü Araştırma Ödülü’ne de layık görüldü.`,
 
@@ -144,7 +144,7 @@ window.SITE_CONTENT = {
       options_tr: {
         "Immigration, Race & Ethnicity": "Göç, Irk ve Etnisite",
         "Religion & Politics": "Din ve Siyaset",
-        "Science & Knowledge": "Bilim ve Bilgi"
+        "Science & Knowledge": "Bilim ve Bilgi Üretimi"
       }
     },
     {
@@ -161,7 +161,7 @@ window.SITE_CONTENT = {
         "Survey": "Anket Verisi",
         "Computational & Text": "Hesaplamalı Metin Analizi",
         "Multilevel": "Çok Düzeyli Modelleme",
-        "Longitudinal": "Boylamasına Analiz"
+        "Longitudinal": "Boylamsal Analiz"
       }
     },
     {
@@ -186,7 +186,7 @@ window.SITE_CONTENT = {
   publications: [
     {
       title: "Health Discourse Regarding Syrian Refugees in Türkiye on X (Formerly Twitter): Longitudinal Sentiment and Stance Analysis",
-      title_tr: "X’te (Twitter) Türkiye’deki Suriyeli Sığınmacılar Üzerine Sağlık Söylemi: Boylamasına Duygu ve Tutum Analizi",
+      title_tr: "X’te (Twitter) Türkiye’deki Suriyeli Sığınmacılar Üzerine Sağlık Söylemi: Boylamsal Duygu ve Tutum Analizi",
       authors: "Ömer Ataç, Abdul Basit Adeel, Ibrahim Enes Atac",
       venue: "Journal of Medical Internet Research",
       details: "vol. 28(6)",
