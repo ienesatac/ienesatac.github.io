@@ -94,7 +94,7 @@ window.SITE_CONTENT = {
   navigation: [
     { id: "home", label: "Home", label_tr: "Ana Sayfa", href: "index.html" },
     { id: "publications", label: "Publications", label_tr: "Yayınlar", href: "publications.html" },
-    { id: "teaching", label: "Teaching", label_tr: "Öğretim", href: "teaching.html" },
+    { id: "teaching", label: "Teaching", label_tr: "Dersler", href: "teaching.html" },
     { id: "public-sociology", label: "Public Sociology", label_tr: "Kamusal Sosyoloji", href: "public-sociology.html" },
     { id: "highlights", label: "News", label_tr: "Haberler", href: "highlights.html" },
     { id: "cv", label: "CV", label_tr: "CV", href: "cv.html" }
@@ -106,18 +106,18 @@ window.SITE_CONTENT = {
   aboutHeading: "About",
   aboutHeading_tr: "Hakkımda",
   bioParagraphs: [
-    `I am a computational social scientist who uses quantitative and computational methods to study intergroup relations, immigration, culture, and politics. In my research, I examine how group boundaries are drawn, contested, and politicized across different settings. To pursue these broader questions, I have developed two complementary research agendas: (1) the cross-national study of intergroup relations and anti-immigrant attitudes, and (2) the study of how nationalism and ideology shape political attitudes and elite rhetoric.`,
+    `I am a computational social scientist who uses quantitative and computational methods to study intergroup relations, immigration, culture, and politics. In my research, I examine how group boundaries are drawn, contested, and politicized across different settings. To pursue these broader questions, I have developed two complementary research agendas: (1) the cross-national study of intergroup relations and anti-immigrant attitudes, and (2) the study of how nationalism and ideology shape political attitudes and elite rhetoric. Alongside these agendas, I also pursue collaborative research on science and knowledge, examining long-term shifts in scientific knowledge production and cross-national public trust in science.`,
 
     `My recent article in <em>Social Forces</em>, <a href="https://academic.oup.com/sf/article-abstract/103/3/1144/7716415" target="_blank" rel="noopener">Religious Rebound, Political Backlash, and the Youngest Cohort: Understanding Religious Change in Turkey</a>, received the <a href="https://sssreligion.org/awards-grants/distinguished-article-award/" target="_blank" rel="noopener">2025 Distinguished Article Award from the Society for the Scientific Study of Religion (SSSR)</a>. It also earned the 2025 Lombra Outstanding Graduate Research Award from Penn State’s College of the Liberal Arts, recognizing it as the best social science article published by a graduate student at the Pennsylvania State University.`,
 
     `My research has been published or is forthcoming in <em>Social Forces</em>, <em>Socius</em>, <em>Demography</em>, <em>Social Science Quarterly</em>, <em>Current Sociology</em>, <em>International Journal of Comparative Sociology</em>, and <em>Journal of Medical Internet Research</em>, and has been featured in several media outlets. Feel free to explore this website for more details about my research.`
   ],
   bioParagraphs_tr: [
-    `Nicel ve hesaplamalı yöntemlerle gruplararası ilişkiler, göç, kültür ve siyaset çalışan bir sosyal bilimciyim. Araştırmalarımda toplumsal grup sınırlarının farklı bağlamlarda nasıl kurulduğunu, müzakere edildiğini ve siyasallaştığını inceliyorum. Çalışmalarım birbirini tamamlayan iki ana eksende ilerliyor: (1) gruplararası ilişkiler ve göçmen karşıtı tutumların ülkelerarası karşılaştırmalı analizi; (2) milliyetçilik ve ideolojinin siyasal tutumları ve elit söylemini nasıl biçimlendirdiği.`,
+    `Araştırmalarımda genel olarak nicel ve hesaplamalı yöntemler kullanarak gruplararası ilişkiler, göç, kültür ve siyaset gibi konular üzerine yoğunlaşmaktayım. Temelde toplumdaki grup sınırlarının farklı bağlamlarda nasıl kurulduğunu, müzakere edildiğini ve siyasallaştığını incelemekteyim. Bu teorik sorudan yola çıkarak çalışmalarım birbirini tamamlayan iki ana eksende ilerlemektedir: (1) gruplararası ilişkiler ve göçmen karşıtı tutumların ülkelerarası karşılaştırmalı analizi; (2) milliyetçilik ve siyasi ideolojilerin insanların günlük hayatta sosyal meselelere yönelik tutumlarını ve elit söylemini nasıl biçimlendirdiği. Bu iki ana eksenin yanı sıra, bilimsel bilgi üretimindeki uzun dönemli dönüşümleri ve bilime duyulan kamusal güveni ülkelerarası düzlemde inceleyen ortak çalışmalar da yürütmekteyim.`,
 
-    `Yakın zamanda <em>Social Forces</em>’ta yayımlanan <a href="https://academic.oup.com/sf/article-abstract/103/3/1144/7716415" target="_blank" rel="noopener">Religious Rebound, Political Backlash, and the Youngest Cohort: Understanding Religious Change in Turkey</a> başlıklı makalem, <a href="https://sssreligion.org/awards-grants/distinguished-article-award/" target="_blank" rel="noopener">Society for the Scientific Study of Religion (SSSR) tarafından verilen 2025 Seçkin Makale Ödülü’ne</a> layık görüldü. Aynı çalışma, Pennsylvania State Üniversitesi’nde sosyal bilimler alanında bir lisansüstü öğrencinin yayımladığı en iyi makaleye verilen 2025 Lombra Lisansüstü Araştırma Ödülü’nü de aldı.`,
+    `Yakın zamanda <em>Social Forces</em>’ta yayımlanan <a href="https://academic.oup.com/sf/article-abstract/103/3/1144/7716415" target="_blank" rel="noopener">Religious Rebound, Political Backlash, and the Youngest Cohort: Understanding Religious Change in Turkey</a> başlıklı makalem, <a href="https://sssreligion.org/awards-grants/distinguished-article-award/" target="_blank" rel="noopener">Society for the Scientific Study of Religion (SSSR) tarafından verilen 2025 En İyi Makale Ödülü’ne</a> layık görüldü. Aynı çalışma, Pennsylvania State Üniversitesi’nde sosyal bilimler alanında bir lisansüstü öğrencinin yayımladığı en iyi makaleye verilen 2025 Lombra Lisansüstü Araştırma Ödülü’ne de layık görüldü.`,
 
-    `Çalışmalarım <em>Social Forces</em>, <em>Socius</em>, <em>Demography</em>, <em>Social Science Quarterly</em>, <em>Current Sociology</em>, <em>International Journal of Comparative Sociology</em> ve <em>Journal of Medical Internet Research</em> dergilerinde yayımlandı ya da yayımlanmak üzere kabul edildi; ayrıca çeşitli medya mecralarında yer aldı. Araştırmalarıma ilişkin ayrıntılara bu siteden ulaşabilirsiniz.`
+    `Çalışmalarım şu ana kadar <em>Social Forces</em>, <em>Socius</em>, <em>Demography</em>, <em>Social Science Quarterly</em>, <em>Current Sociology</em>, <em>International Journal of Comparative Sociology</em> ve <em>Journal of Medical Internet Research</em> dergilerinde yayımlandı ya da yayımlanmak üzere kabul edildi; ayrıca çeşitli medya mecralarında da yer aldı. Araştırmalarıma ilişkin ayrıntılara bu siteden ulaşabilirsiniz.`
   ],
 
   homeNewsHeading: "Recent News",
@@ -280,7 +280,7 @@ window.SITE_CONTENT = {
         "2025 Raymond E. Lombra and Roberta Lombra Outstanding Graduate Research Award · Penn State"
       ],
       awards_tr: [
-        "2025 Seçkin Makale Ödülü · Society for the Scientific Study of Religion (SSSR)",
+        "2025 En İyi Makale Ödülü · Society for the Scientific Study of Religion (SSSR)",
         "2025 Raymond E. Lombra ve Roberta Lombra Lisansüstü Araştırma Ödülü · Penn State Üniversitesi"
       ],
       pdf: "files/atac-adler-2025-social-forces.pdf",
@@ -359,7 +359,7 @@ window.SITE_CONTENT = {
   // ------------------------------------------------------------------------
   teaching: {
     heading: "Teaching",
-    heading_tr: "Öğretim",
+    heading_tr: "Dersler",
     subheading: "Courses Taught",
     subheading_tr: "Verdiğim Dersler",
     courses: [
@@ -494,14 +494,14 @@ window.SITE_CONTENT = {
       date: "Nov 1, 2025",
       date_tr: "1 Kas 2025",
       text: `My recent paper in <em>Social Forces</em>, “Religious Rebound, Political Backlash, and the Youngest Cohort: Understanding Religious Change in Turkey,” received the 2025 Distinguished Article Award from the Society for the Scientific Study of Religion (SSSR).`,
-      text_tr: `<em>Social Forces</em>’ta yayımlanan Türkiye’de dini değişim üzerine makalemiz, Society for the Scientific Study of Religion (SSSR) tarafından 2025 Seçkin Makale Ödülü’ne layık görüldü.`,
+      text_tr: `<em>Social Forces</em>’ta yayımlanan Türkiye’de dini değişim üzerine makalemiz, Society for the Scientific Study of Religion (SSSR) tarafından 2025 En İyi Makale Ödülü’ne layık görüldü.`,
       link: "https://sssreligion.org/awards-grants/distinguished-article-award/"
     },
     {
       date: "May 12, 2025",
       date_tr: "12 May 2025",
       text: `I received the Raymond E. Lombra and Roberta Lombra Outstanding Graduate Research Award from the College of the Liberal Arts at Penn State, recognizing the best article published by a graduate student in the social sciences.`,
-      text_tr: `Penn State Üniversitesi’nde sosyal bilimler alanında bir lisansüstü öğrencinin yayımladığı en iyi makaleye verilen Raymond E. Lombra ve Roberta Lombra Lisansüstü Araştırma Ödülü’nü aldım.`,
+      text_tr: `Penn State Üniversitesi’nde sosyal bilimler alanında bir lisansüstü öğrencinin yayımladığı en iyi makaleye verilen Raymond E. Lombra ve Roberta Lombra Lisansüstü Araştırma Ödülü’ne layık görüldüm.`,
       link: "https://doi.org/10.1093/sf/soae102"
     },
     {
