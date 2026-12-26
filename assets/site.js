@@ -63,7 +63,32 @@
       cvHeading: "Curriculum Vitae",
       downloadCv: "Download CV (PDF)",
       openNewTab: "Open in New Tab",
-      pdfFallback: "Your browser cannot display embedded PDFs."
+      pdfFallback: "Your browser cannot display embedded PDFs.",
+      researchHeadingFallback: "Research Overview",
+      atlasAriaLabel: "Interactive research themes and methods overview",
+      atlasLegendPub: "Published / Forthcoming",
+      atlasLegendRev: "Under review",
+      atlasTabThemes: "Themes",
+      atlasTabMethods: "Methods",
+      atlasShowAll: "Show all",
+      atlasFilteredStatus: (label, count) => `${label} · ${count} ${count === 1 ? "paper" : "papers"}`,
+      atlasViewFiltered: "View on Publications",
+      atlasViewPaper: "View on Publications",
+      atlasCloseCard: "Close paper details",
+      atlasMethodAiLines: ["AI & Computational", "Methods"],
+      atlasMethodAiFull: "AI & Computational Methods",
+      atlasMethodSurvLines: ["Survey & Statistical", "Analysis"],
+      atlasMethodSurvFull: "Survey & Statistical Analysis",
+      atlasThemeLines: {
+        imm: ["Immigration,", "Race & Ethnicity"],
+        rel: ["Religion &", "Politics"],
+        sci: ["Science &", "Knowledge"]
+      },
+      atlasThemeNames: {
+        imm: "Immigration, Race & Ethnicity",
+        rel: "Religion & Politics",
+        sci: "Science & Knowledge"
+      }
     },
     tr: {
       skipToMain: "Ana içeriğe geç",
@@ -96,7 +121,32 @@
       cvHeading: "Özgeçmiş (CV)",
       downloadCv: "CV’yi İndir (PDF)",
       openNewTab: "Yeni Sekmede Aç",
-      pdfFallback: "Tarayıcınız gömülü PDF görüntülemeyi desteklemiyor."
+      pdfFallback: "Tarayıcınız gömülü PDF görüntülemeyi desteklemiyor.",
+      researchHeadingFallback: "Araştırma Alanları",
+      atlasAriaLabel: "Araştırma konuları ve yöntemleri etkileşimli görünümü",
+      atlasLegendPub: "Yayımlanmış / Baskıda",
+      atlasLegendRev: "Hakem değerlendirmesinde",
+      atlasTabThemes: "Konular",
+      atlasTabMethods: "Yöntemler",
+      atlasShowAll: "Tümünü göster",
+      atlasFilteredStatus: (label, count) => `${label} · ${count} çalışma`,
+      atlasViewFiltered: "Yayınlar sayfasında gör",
+      atlasViewPaper: "Yayınlar sayfasında gör",
+      atlasCloseCard: "Pencereyi kapat",
+      atlasMethodAiLines: ["Yapay Zekâ ve", "Hesaplamalı Yöntemler"],
+      atlasMethodAiFull: "Yapay Zekâ ve Hesaplamalı Yöntemler",
+      atlasMethodSurvLines: ["Anket ve İstatistiksel", "Analiz"],
+      atlasMethodSurvFull: "Anket ve İstatistiksel Analiz",
+      atlasThemeLines: {
+        imm: ["Göç, Irk ve", "Etnisite"],
+        rel: ["Din ve", "Siyaset"],
+        sci: ["Bilim ve", "Bilgi Üretimi"]
+      },
+      atlasThemeNames: {
+        imm: "Göç, Irk ve Etnisite",
+        rel: "Din ve Siyaset",
+        sci: "Bilim ve Bilgi Üretimi"
+      }
     }
   };
 
@@ -152,11 +202,27 @@
     return obj[field] || "";
   }
 
+  function pubSlug(pub) {
+    return (
+      "pub-" +
+      String((pub && pub.title) || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 56)
+    );
+  }
+
   function withLangHref(href) {
     if (!href || /^https?:\/\//i.test(href) || /^mailto:/i.test(href) || /\.pdf$/i.test(href)) {
       return href;
     }
-    return isTr() ? `${href}?lang=tr` : href;
+    if (!isTr()) return href;
+    const hashIdx = href.indexOf("#");
+    const base = hashIdx !== -1 ? href.slice(0, hashIdx) : href;
+    const hash = hashIdx !== -1 ? href.slice(hashIdx) : "";
+    const sep = base.indexOf("?") !== -1 ? "&" : "?";
+    return `${base}${sep}lang=tr${hash}`;
   }
 
   function syncUrlAndDocumentMeta() {
@@ -169,7 +235,7 @@
     const pageTitlesTr = {
       home: `${C.profile.name} — Sosyoloji ve Sosyal Veri Analitiği | Penn State`,
       publications: `Yayınlar — ${C.profile.name}`,
-      teaching: `Öğretim — ${C.profile.name}`,
+      teaching: `Dersler — ${C.profile.name}`,
       "public-sociology": `Kamusal Sosyoloji — ${C.profile.name}`,
       highlights: `Haberler — ${C.profile.name}`,
       cv: `CV — ${C.profile.name}`
@@ -419,17 +485,570 @@
   }
 
   // ------------------------------------------------------------------------
+  // Interactive Research Overview Visualization (Home Page)
+  // ------------------------------------------------------------------------
+  function deriveShortTitle(pub) {
+    const explicit = pick(pub, "shortTitle");
+    if (explicit) return explicit;
+    const raw = pick(pub, "title");
+    const splitIdx = raw.search(/[:?]/);
+    const head = splitIdx !== -1 ? raw.slice(0, splitIdx + (raw[splitIdx] === "?" ? 1 : 0)) : raw;
+    return head.length > 46 ? head.slice(0, 44).trim() + "…" : head;
+  }
+
+  function deriveSummary(pub) {
+    const explicit = pick(pub, "summary");
+    if (explicit) return explicit;
+    const abs = pick(pub, "abstract");
+    if (!abs) return "";
+    const cleaned = abs.replace(/^(Background|Objective|Introduction|Arka Plan|Amaç|Giriş):\s*/i, "").trim();
+    const dotIdx = cleaned.indexOf(". ");
+    return dotIdx !== -1 ? cleaned.slice(0, dotIdx + 1) : cleaned;
+  }
+
+  function mountResearchAtlas(rootEl) {
+    if (!rootEl || !Array.isArray(C.publications) || !C.publications.length) return;
+
+    const TOPIC_KEY_MAP = {
+      "Immigration, Race & Ethnicity": "imm",
+      "Religion & Politics": "rel",
+      "Science & Knowledge": "sci"
+    };
+
+    const CIRCLES = {
+      imm: {
+        id: "imm",
+        topicOption: "Immigration, Race & Ethnicity",
+        cx: 216,
+        cy: 174,
+        r: 71,
+        lx: 134,
+        ly: 182,
+        anchor: "end",
+        colorVar: "var(--atlas-imm)"
+      },
+      rel: {
+        id: "rel",
+        topicOption: "Religion & Politics",
+        cx: 252,
+        cy: 84,
+        r: 64,
+        lx: 178,
+        ly: 48,
+        anchor: "end",
+        colorVar: "var(--atlas-rel)"
+      },
+      sci: {
+        id: "sci",
+        topicOption: "Science & Knowledge",
+        cx: 318,
+        cy: 170,
+        r: 65,
+        lx: 380,
+        ly: 106,
+        anchor: "start",
+        colorVar: "var(--atlas-sci)"
+      }
+    };
+
+    const REGION_SLOTS = {
+      imm: [[176, 150], [172, 188], [208, 214], [210, 176], [162, 168], [186, 206], [234, 214], [192, 158]],
+      rel: [[248, 60], [282, 78], [220, 66], [264, 44], [294, 58], [260, 92]],
+      sci: [[322, 146], [350, 176], [314, 198], [352, 148], [342, 204], [298, 174]],
+      "imm+rel": [[231, 126], [213, 134], [248, 132]],
+      "rel+sci": [[286, 124], [298, 114]],
+      "imm+sci": [[268, 182], [266, 198]],
+      "imm+rel+sci": [[264, 142]]
+    };
+
+    const METHOD_COLS = {
+      ai: {
+        id: "ai",
+        x: 534,
+        lines: t().atlasMethodAiLines,
+        fullName: t().atlasMethodAiFull,
+        methodOption: "Computational & Text"
+      },
+      surv: {
+        id: "surv",
+        x: 704,
+        lines: t().atlasMethodSurvLines,
+        fullName: t().atlasMethodSurvFull,
+        methodOption: "Survey"
+      }
+    };
+
+    const regionCounters = {};
+    const methodStacks = { ai: [], surv: [] };
+
+    const items = C.publications.map((pub, idx) => {
+      const mappedThemes = [];
+      (Array.isArray(pub.topics) ? pub.topics : []).forEach((tp) => {
+        const k = TOPIC_KEY_MAP[tp];
+        if (k && mappedThemes.indexOf(k) === -1) mappedThemes.push(k);
+      });
+      if (!mappedThemes.length) mappedThemes.push("imm");
+
+      const primary = mappedThemes[0];
+      const regionKey = mappedThemes.slice().sort().join("+");
+      const slotIdx = regionCounters[regionKey] || 0;
+      regionCounters[regionKey] = slotIdx + 1;
+
+      const slots = REGION_SLOTS[regionKey] || REGION_SLOTS[primary];
+      let vx, vy;
+      if (slotIdx < slots.length) {
+        vx = slots[slotIdx][0];
+        vy = slots[slotIdx][1];
+      } else {
+        const angle = (slotIdx - slots.length) * 1.15;
+        vx = CIRCLES[primary].cx + Math.cos(angle) * 26;
+        vy = CIRCLES[primary].cy + Math.sin(angle) * 26;
+      }
+
+      const isAi = Array.isArray(pub.methods) && pub.methods.indexOf("Computational & Text") !== -1;
+      const methodCol = isAi ? "ai" : "surv";
+      const isPub = pub.status === "published" || pub.status === "forthcoming";
+
+      const entry = {
+        idx,
+        pub,
+        slug: pubSlug(pub),
+        themes: mappedThemes,
+        primary,
+        methodCol,
+        isPub,
+        vx,
+        vy,
+        rx: METHOD_COLS[methodCol].x,
+        ry: 0,
+        shortTitle: deriveShortTitle(pub),
+        summary: deriveSummary(pub)
+      };
+      methodStacks[methodCol].push(entry);
+      return entry;
+    });
+
+    const THEME_ORDER = { imm: 1, rel: 2, sci: 3 };
+    const baseY = 222;
+    Object.keys(methodStacks).forEach((mKey) => {
+      const list = methodStacks[mKey];
+      list.sort((a, b) => {
+        if (a.isPub !== b.isPub) return a.isPub ? -1 : 1;
+        const oa = THEME_ORDER[a.primary] || 9;
+        const ob = THEME_ORDER[b.primary] || 9;
+        if (oa !== ob) return oa - ob;
+        return a.idx - b.idx;
+      });
+      const step = list.length > 5 ? 23.5 : 27;
+      list.forEach((entry, sIdx) => {
+        entry.ry = baseY - 21 - sIdx * step;
+      });
+    });
+
+    // Build static SVG markup once (hover updates CSS classes + overlay layer only)
+    let circlesSvg = "";
+    Object.keys(CIRCLES).forEach((k) => {
+      const c = CIRCLES[k];
+      const lines = t().atlasThemeLines[k];
+      const fullName = t().atlasThemeNames[k];
+      circlesSvg += `
+        <circle class="atlas-circle" data-theme="${k}" cx="${c.cx}" cy="${c.cy}" r="${c.r}" style="fill:${c.colorVar};stroke:${c.colorVar}" />
+        <g class="atlas-filter-label" data-filter-type="theme" data-filter-key="${k}" tabindex="0" role="button" aria-label="${escapeHtml(t().filterBy)} ${escapeHtml(fullName)}">
+          <text x="${c.lx}" y="${c.ly}" text-anchor="${c.anchor}" style="fill:${c.colorVar}" font-size="15.2" font-weight="600">
+            <tspan x="${c.lx}" dy="0">${escapeHtml(lines[0])}</tspan>
+            <tspan x="${c.lx}" dy="18.5">${escapeHtml(lines[1])}</tspan>
+          </text>
+        </g>
+      `;
+    });
+
+    let axesSvg = `<line class="atlas-axis-line" x1="454" y1="${baseY}" x2="784" y2="${baseY}" />`;
+    Object.keys(METHOD_COLS).forEach((mKey) => {
+      const mc = METHOD_COLS[mKey];
+      axesSvg += `
+        <line class="atlas-guide-line" x1="${mc.x}" y1="28" x2="${mc.x}" y2="${baseY}" />
+        <g class="atlas-filter-label" data-filter-type="method" data-filter-key="${mKey}" tabindex="0" role="button" aria-label="${escapeHtml(t().filterBy)} ${escapeHtml(mc.fullName)}">
+          <text class="atlas-axis-label" x="${mc.x}" y="${baseY + 23}" text-anchor="middle" font-size="15.2" font-weight="600">
+            <tspan x="${mc.x}" dy="0">${escapeHtml(mc.lines[0])}</tspan>
+            <tspan x="${mc.x}" dy="18.5">${escapeHtml(mc.lines[1])}</tspan>
+          </text>
+        </g>
+      `;
+    });
+
+    let leftDotsSvg = "";
+    let rightDotsSvg = "";
+    items.forEach((item) => {
+      const cVar = CIRCLES[item.primary].colorVar;
+      const dotStyle = item.isPub
+        ? `fill:${cVar};stroke:${cVar}`
+        : `fill:var(--bg);stroke:${cVar}`;
+      const displayTitle = isTr() && item.pub.title_tr ? item.pub.title_tr : item.pub.title;
+
+      leftDotsSvg += `
+        <g class="atlas-dot" data-idx="${item.idx}" data-side="left" tabindex="0" role="button" aria-label="${escapeHtml(displayTitle)}">
+          <circle cx="${item.vx}" cy="${item.vy}" r="14" fill="transparent" />
+          <circle class="atlas-dot-halo" cx="${item.vx}" cy="${item.vy}" r="14" style="fill:${cVar};stroke:${cVar}" />
+          <circle class="atlas-dot-core" cx="${item.vx}" cy="${item.vy}" r="7.8" style="${dotStyle}" stroke-width="2.2" />
+        </g>
+      `;
+      rightDotsSvg += `
+        <g class="atlas-dot" data-idx="${item.idx}" data-side="right" tabindex="0" role="button" aria-label="${escapeHtml(displayTitle)}">
+          <circle cx="${item.rx}" cy="${item.ry}" r="14" fill="transparent" />
+          <circle class="atlas-dot-halo" cx="${item.rx}" cy="${item.ry}" r="14" style="fill:${cVar};stroke:${cVar}" />
+          <circle class="atlas-dot-core" cx="${item.rx}" cy="${item.ry}" r="7.8" style="${dotStyle}" stroke-width="2.2" />
+        </g>
+      `;
+    });
+
+    rootEl.innerHTML = `
+      <div class="atlas-header-bar">
+        <div class="atlas-legend" aria-hidden="true">
+          <span class="atlas-legend-item"><span class="atlas-swatch is-filled"></span>${escapeHtml(t().atlasLegendPub)}</span>
+          <span class="atlas-legend-item"><span class="atlas-swatch is-hollow"></span>${escapeHtml(t().atlasLegendRev)}</span>
+        </div>
+        <div class="atlas-mobile-switch" role="tablist" aria-label="${escapeHtml(t().atlasAriaLabel)}">
+          <button type="button" class="atlas-pane-btn is-active" data-pane="themes">${escapeHtml(t().atlasTabThemes)}</button>
+          <button type="button" class="atlas-pane-btn" data-pane="methods">${escapeHtml(t().atlasTabMethods)}</button>
+        </div>
+      </div>
+
+      <div class="atlas-stage-wrap">
+        <svg id="research-atlas-svg" class="atlas-svg" viewBox="0 0 792 284" role="group" aria-label="${escapeHtml(t().atlasAriaLabel)}">
+          ${circlesSvg}
+          ${axesSvg}
+          <g id="atlas-links-layer" pointer-events="none"></g>
+          ${leftDotsSvg}
+          ${rightDotsSvg}
+          <g id="atlas-tip-layer" pointer-events="none"></g>
+        </svg>
+
+        <div id="atlas-detail-card" class="atlas-detail-card" role="dialog" aria-live="polite" hidden></div>
+      </div>
+
+      <div id="atlas-filter-bar" class="atlas-filter-bar" hidden>
+        <span id="atlas-filter-text" class="atlas-filter-text"></span>
+        <span class="atlas-filter-actions">
+          <a id="atlas-filter-link" class="atlas-action-link" href="#"></a>
+          <span class="atlas-sep" aria-hidden="true">&middot;</span>
+          <button type="button" id="atlas-filter-reset" class="atlas-reset-btn">${escapeHtml(t().atlasShowAll)}</button>
+        </span>
+      </div>
+    `;
+
+    const svgEl = rootEl.querySelector("#research-atlas-svg");
+    const linksLayer = rootEl.querySelector("#atlas-links-layer");
+    const tipLayer = rootEl.querySelector("#atlas-tip-layer");
+    const cardEl = rootEl.querySelector("#atlas-detail-card");
+    const filterBarEl = rootEl.querySelector("#atlas-filter-bar");
+    const filterTextEl = rootEl.querySelector("#atlas-filter-text");
+    const filterLinkEl = rootEl.querySelector("#atlas-filter-link");
+    const filterResetBtn = rootEl.querySelector("#atlas-filter-reset");
+    const paneBtns = rootEl.querySelectorAll(".atlas-pane-btn");
+
+    let hoveredIdx = null;
+    let hoveredSide = "left";
+    let activeFilter = null; // { type: "theme"|"method", key: string }
+    let mobilePane = "themes"; // used only when <= 640px
+
+    function isMobileViewport() {
+      return window.matchMedia && window.matchMedia("(max-width: 640px)").matches;
+    }
+
+    function syncSvgViewBox() {
+      if (isMobileViewport()) {
+        svgEl.setAttribute("viewBox", mobilePane === "methods" ? "446 10 346 274" : "4 8 482 266");
+      } else {
+        svgEl.setAttribute("viewBox", "0 0 792 284");
+      }
+    }
+
+    function matchesActiveFilter(item) {
+      if (!activeFilter) return true;
+      if (activeFilter.type === "theme") {
+        return item.themes.indexOf(activeFilter.key) !== -1;
+      }
+      return item.methodCol === activeFilter.key;
+    }
+
+    function updateVisualState() {
+      const hoveredItem = hoveredIdx !== null ? items[hoveredIdx] : null;
+      const mobile = isMobileViewport();
+
+      // 1. Update dots
+      svgEl.querySelectorAll(".atlas-dot").forEach((dotEl) => {
+        const idx = Number(dotEl.getAttribute("data-idx"));
+        const entry = items[idx];
+        const isCurrent = hoveredItem && hoveredItem.idx === idx;
+        let dimmed = false;
+        if (hoveredItem) {
+          dimmed = !isCurrent && !entry.themes.some((th) => hoveredItem.themes.indexOf(th) !== -1);
+        } else if (activeFilter) {
+          dimmed = !matchesActiveFilter(entry);
+        }
+        dotEl.classList.toggle("is-active", Boolean(isCurrent));
+        dotEl.classList.toggle("is-dimmed", dimmed);
+      });
+
+      // 2. Update circles & filter labels
+      svgEl.querySelectorAll(".atlas-circle").forEach((circEl) => {
+        const th = circEl.getAttribute("data-theme");
+        const dimmed = Boolean(activeFilter && activeFilter.type === "theme" && activeFilter.key !== th);
+        circEl.classList.toggle("is-dimmed", dimmed);
+      });
+
+      svgEl.querySelectorAll(".atlas-filter-label").forEach((lblEl) => {
+        const fType = lblEl.getAttribute("data-filter-type");
+        const fKey = lblEl.getAttribute("data-filter-key");
+        const selected = Boolean(activeFilter && activeFilter.type === fType && activeFilter.key === fKey);
+        const dimmed = Boolean(activeFilter && !selected);
+        lblEl.classList.toggle("is-selected", selected);
+        lblEl.classList.toggle("is-dimmed", dimmed);
+      });
+
+      // 3. Hover connecting web & tooltip
+      if (hoveredItem) {
+        const cVar = CIRCLES[hoveredItem.primary].colorVar;
+        let paths = "";
+        items.forEach((other) => {
+          if (other.idx !== hoveredItem.idx && other.themes.some((th) => hoveredItem.themes.indexOf(th) !== -1)) {
+            const mx = (hoveredItem.vx + other.vx) / 2;
+            const my = (hoveredItem.vy + other.vy) / 2 + 6;
+            paths += `<path d="M ${hoveredItem.vx} ${hoveredItem.vy} Q ${mx} ${my} ${other.vx} ${other.vy}" fill="none" style="stroke:${cVar}" stroke-opacity="0.34" stroke-width="1.35" />`;
+          }
+        });
+        if (!mobile) {
+          const midX = (hoveredItem.vx + hoveredItem.rx) / 2;
+          const midY = Math.min(hoveredItem.vy, hoveredItem.ry) - 22;
+          paths += `<path d="M ${hoveredItem.vx} ${hoveredItem.vy} Q ${midX} ${midY} ${hoveredItem.rx} ${hoveredItem.ry}" fill="none" style="stroke:${cVar}" stroke-opacity="0.3" stroke-dasharray="3.5 3.5" stroke-width="1.25" />`;
+        }
+        linksLayer.innerHTML = paths;
+
+        const useRight = hoveredSide === "right";
+        const rawX = useRight ? hoveredItem.rx : hoveredItem.vx;
+        const rawY = (useRight ? hoveredItem.ry : hoveredItem.vy) - 16;
+        const clampedX = useRight
+          ? Math.max(545, Math.min(675, rawX))
+          : Math.max(122, Math.min(358, rawX));
+        tipLayer.innerHTML = `<text class="atlas-halo-tip" x="${clampedX}" y="${rawY}" text-anchor="middle" font-size="13.5" font-weight="600">${escapeHtml(hoveredItem.shortTitle)}</text>`;
+      } else {
+        linksLayer.innerHTML = "";
+        tipLayer.innerHTML = "";
+      }
+
+      // 4. Filter status bar
+      if (activeFilter) {
+        const matchedCount = items.filter(matchesActiveFilter).length;
+        let labelStr = "";
+        let targetHref = "publications.html";
+        if (activeFilter.type === "theme") {
+          labelStr = t().atlasThemeNames[activeFilter.key];
+          targetHref = `publications.html?topic=${encodeURIComponent(CIRCLES[activeFilter.key].topicOption)}`;
+        } else {
+          labelStr = METHOD_COLS[activeFilter.key].fullName;
+          targetHref = `publications.html?method=${encodeURIComponent(METHOD_COLS[activeFilter.key].methodOption)}`;
+        }
+        filterTextEl.textContent = t().atlasFilteredStatus(labelStr, matchedCount);
+        filterLinkEl.textContent = `${t().atlasViewFiltered} →`;
+        filterLinkEl.setAttribute("href", withLangHref(targetHref));
+        filterBarEl.hidden = false;
+      } else {
+        filterBarEl.hidden = true;
+      }
+    }
+
+    function openDetailCard(idx) {
+      const item = items[idx];
+      if (!item) return;
+      const pub = item.pub;
+      const cVar = CIRCLES[item.primary].colorVar;
+
+      const themeBreadcrumb = item.themes.map((th) => t().atlasThemeNames[th]).join(" · ");
+      const methodLabel = METHOD_COLS[item.methodCol].fullName;
+      const displayTitle = isTr() && pub.title_tr ? pub.title_tr : pub.title;
+      const pubPageHref = withLangHref(`publications.html#${item.slug}`);
+      const titleHref = pub.doi || pub.pdf || pubPageHref;
+      const isExternalTitle = Boolean(pub.doi || pub.pdf);
+
+      const venueParts = [];
+      if (pub.venue) venueParts.push(`<em>${escapeHtml(pub.venue)}</em>`);
+      if (pub.status === "forthcoming") venueParts.push(escapeHtml(t().groupForthcoming));
+      else if (pub.status === "under_review") venueParts.push(escapeHtml(t().groupUnderReview));
+      if (pub.year) venueParts.push(escapeHtml(pub.year));
+
+      const awardsSource = isTr() && Array.isArray(pub.awards_tr) ? pub.awards_tr : pub.awards;
+      const grantsSource = isTr() && Array.isArray(pub.grants_tr) ? pub.grants_tr : pub.grants;
+      const miniBadges = [];
+      if (Array.isArray(awardsSource)) {
+        awardsSource.forEach((a) => {
+          const shortAward = String(a).split(" · ")[0];
+          miniBadges.push(`<span class="award-badge">${ICONS.award}<span><strong class="badge-name">${escapeHtml(shortAward)}</strong></span></span>`);
+        });
+      }
+      if (Array.isArray(grantsSource)) {
+        grantsSource.forEach((g) => {
+          const shortGrant = String(g).split(" · ")[0];
+          miniBadges.push(`<span class="grant-badge">${ICONS.grant}<span><strong class="badge-name">${escapeHtml(shortGrant)}</strong></span></span>`);
+        });
+      }
+
+      const actions = [
+        `<a class="pub-btn" href="${escapeHtml(pubPageHref)}">${escapeHtml(t().atlasViewPaper)} &rarr;</a>`
+      ];
+      if (pub.pdf) {
+        actions.push(`<a class="pub-btn" href="${escapeHtml(pub.pdf)}" target="_blank" rel="noopener">PDF</a>`);
+      }
+      if (pub.doi) {
+        actions.push(`<a class="pub-btn" href="${escapeHtml(pub.doi)}" target="_blank" rel="noopener">DOI</a>`);
+      }
+
+      cardEl.innerHTML = `
+        <div class="atlas-card-top">
+          <div class="atlas-card-crumb">
+            <span style="color:${cVar}">${escapeHtml(themeBreadcrumb)}</span>
+            <span class="atlas-sep">&middot;</span>
+            <span>${escapeHtml(methodLabel)}</span>
+          </div>
+          <button type="button" class="atlas-card-close" aria-label="${escapeHtml(t().atlasCloseCard)}">&times;</button>
+        </div>
+        <h3 class="atlas-card-title">
+          <a href="${escapeHtml(titleHref)}"${isExternalTitle ? ` target="_blank" rel="noopener"` : ""}>${escapeHtml(displayTitle)}</a>
+        </h3>
+        <p class="atlas-card-authors">${formatAuthors(pub.authors)}</p>
+        ${venueParts.length ? `<p class="atlas-card-venue">${venueParts.join(" &middot; ")}</p>` : ""}
+        ${miniBadges.length ? `<div class="atlas-card-badges">${miniBadges.join("")}</div>` : ""}
+        ${item.summary ? `<p class="atlas-card-summary">${escapeHtml(item.summary)}</p>` : ""}
+        <div class="pub-actions">${actions.join("")}</div>
+      `;
+      cardEl.hidden = false;
+
+      const closeBtn = cardEl.querySelector(".atlas-card-close");
+      if (closeBtn) {
+        closeBtn.addEventListener("click", function () {
+          cardEl.hidden = true;
+        });
+      }
+    }
+
+    // Dot listeners
+    svgEl.querySelectorAll(".atlas-dot").forEach((dotEl) => {
+      const idx = Number(dotEl.getAttribute("data-idx"));
+      const side = dotEl.getAttribute("data-side") || "left";
+
+      dotEl.addEventListener("mouseenter", function () {
+        hoveredIdx = idx;
+        hoveredSide = side;
+        updateVisualState();
+      });
+      dotEl.addEventListener("mouseleave", function () {
+        hoveredIdx = null;
+        updateVisualState();
+      });
+      dotEl.addEventListener("focus", function () {
+        hoveredIdx = idx;
+        hoveredSide = side;
+        updateVisualState();
+      });
+      dotEl.addEventListener("blur", function () {
+        hoveredIdx = null;
+        updateVisualState();
+      });
+      dotEl.addEventListener("click", function (e) {
+        e.stopPropagation();
+        openDetailCard(idx);
+      });
+      dotEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDetailCard(idx);
+        }
+      });
+    });
+
+    // Theme & Method label filter listeners
+    svgEl.querySelectorAll(".atlas-filter-label").forEach((lblEl) => {
+      function toggleFilter() {
+        const fType = lblEl.getAttribute("data-filter-type");
+        const fKey = lblEl.getAttribute("data-filter-key");
+        if (activeFilter && activeFilter.type === fType && activeFilter.key === fKey) {
+          activeFilter = null;
+        } else {
+          activeFilter = { type: fType, key: fKey };
+        }
+        cardEl.hidden = true;
+        updateVisualState();
+      }
+      lblEl.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleFilter();
+      });
+      lblEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleFilter();
+        }
+      });
+    });
+
+    if (filterResetBtn) {
+      filterResetBtn.addEventListener("click", function () {
+        activeFilter = null;
+        updateVisualState();
+      });
+    }
+
+    // Dismiss floating card when clicking empty SVG area or pressing Escape
+    svgEl.addEventListener("click", function () {
+      if (!cardEl.hidden) cardEl.hidden = true;
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !cardEl.hidden) {
+        cardEl.hidden = true;
+      }
+    });
+
+    // Mobile Themes | Methods segmented switch
+    paneBtns.forEach((btn) => {
+      btn.addEventListener("click", function () {
+        mobilePane = btn.getAttribute("data-pane") === "methods" ? "methods" : "themes";
+        paneBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+        cardEl.hidden = true;
+        syncSvgViewBox();
+        updateVisualState();
+      });
+    });
+
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(max-width: 640px)");
+      const onViewportChange = function () {
+        syncSvgViewBox();
+        updateVisualState();
+      };
+      if (mq.addEventListener) mq.addEventListener("change", onViewportChange);
+    }
+
+    syncSvgViewBox();
+    updateVisualState();
+  }
+
+  // ------------------------------------------------------------------------
   // Page Renderers
   // ------------------------------------------------------------------------
   function renderHome(main) {
     const paragraphs = isTr() && Array.isArray(C.bioParagraphs_tr) ? C.bioParagraphs_tr : C.bioParagraphs;
     const bioHtml = paragraphs.map((p) => `<p>${p}</p>`).join("");
     const recentNews = C.news.slice(0, C.homeNewsCount || 5);
+    const researchHeading = pick(C, "homeResearchHeading") || t().researchHeadingFallback;
 
     main.innerHTML = `
       <section aria-labelledby="about-heading">
         <h2 id="about-heading" class="page-title">${escapeHtml(pick(C, "aboutHeading"))}</h2>
         <div class="bio-prose">${bioHtml}</div>
+      </section>
+
+      <section aria-labelledby="research-overview-heading">
+        <h2 id="research-overview-heading" class="section-heading">${escapeHtml(researchHeading)}</h2>
+        <div id="research-atlas-root" class="research-atlas"></div>
       </section>
 
       <section aria-labelledby="recent-news-heading">
@@ -440,9 +1059,13 @@
         </div>
       </section>
     `;
+
+    mountResearchAtlas(document.getElementById("research-atlas-root"));
   }
 
   const pubActiveFilters = {};
+  let pubUrlSeeded = false;
+  let pubHashHandled = false;
 
   function renderPublications(main) {
     main.classList.add("wide");
@@ -454,6 +1077,20 @@
         pubActiveFilters[g.key] = new Set();
       }
     });
+
+    if (!pubUrlSeeded) {
+      pubUrlSeeded = true;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qTopic = params.get("topic");
+        const qMethod = params.get("method");
+        const qContext = params.get("context");
+        if (qTopic && pubActiveFilters.topics) pubActiveFilters.topics.add(qTopic);
+        if (qMethod && pubActiveFilters.methods) pubActiveFilters.methods.add(qMethod);
+        if (qContext && pubActiveFilters.contexts) pubActiveFilters.contexts.add(qContext);
+      } catch (_) {}
+    }
+
     const activeFilters = pubActiveFilters;
 
     const filterRowsHtml = filterGroups
@@ -618,9 +1255,11 @@
           ? `<a href="${escapeHtml(primaryLink)}" target="_blank" rel="noopener">${escapeHtml(displayTitle)}</a>${origSubtitle}`
           : `${escapeHtml(displayTitle)}${origSubtitle}`;
 
+        const itemSlug = pubSlug(pub);
+
         if (pubNum) {
           return `
-            <li class="pub-item is-numbered">
+            <li id="${escapeHtml(itemSlug)}" class="pub-item is-numbered">
               <span class="pub-num">${pubNum}.</span>
               <div class="pub-item-body">
                 <${titleTag} class="pub-title">${linkedTitle}</${titleTag}>
@@ -635,7 +1274,7 @@
         }
 
         return `
-          <li class="pub-item">
+          <li id="${escapeHtml(itemSlug)}" class="pub-item">
             <${titleTag} class="pub-title">${linkedTitle}</${titleTag}>
             <p class="pub-authors">${formatAuthors(pub.authors)}</p>
             ${venueHtml}
@@ -726,6 +1365,21 @@
     }
 
     renderFiltered();
+
+    if (!pubHashHandled && window.location.hash && window.location.hash.indexOf("#pub-") === 0) {
+      pubHashHandled = true;
+      const targetEl = document.getElementById(window.location.hash.slice(1));
+      if (targetEl) {
+        targetEl.classList.add("is-targeted");
+        const absBtn = targetEl.querySelector(".abs-toggle");
+        if (absBtn && absBtn.getAttribute("aria-expanded") === "false") {
+          absBtn.click();
+        }
+        setTimeout(function () {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 60);
+      }
+    }
 
     main.querySelectorAll(".filter-chip").forEach((chip) => {
       chip.addEventListener("click", function () {
