@@ -106,19 +106,22 @@ window.SITE_CONTENT = {
   aboutHeading: "About",
   aboutHeading_tr: "Hakkımda",
   bioParagraphs: [
-    `I am a computational social scientist who uses quantitative and computational methods to study intergroup relations, immigration, culture, and politics. In my research, I examine how group boundaries are drawn, contested, and politicized across different settings. To pursue these broader questions, I have developed two complementary research agendas: (1) the cross-national study of intergroup relations and anti-immigrant attitudes, and (2) the study of how nationalism and ideology shape political attitudes and elite rhetoric. Alongside these agendas, I also pursue collaborative research on science and knowledge, examining long-term shifts in scientific knowledge production and cross-national public trust in science.`,
+    `I am a computational social scientist studying intergroup relations, immigration, culture, and politics. Using quantitative and computational methods, I examine how group boundaries are drawn, contested, and politicized across two complementary agendas: (1) cross-national analyses of intergroup relations and anti-immigrant attitudes, and (2) how nationalism and ideology shape political attitudes and elite rhetoric. I also pursue collaborative research on long-term shifts in scientific knowledge production and public trust in science.`,
 
-    `My recent article in <em>Social Forces</em>, <a href="https://academic.oup.com/sf/article-abstract/103/3/1144/7716415" target="_blank" rel="noopener">Religious Rebound, Political Backlash, and the Youngest Cohort: Understanding Religious Change in Turkey</a>, received the <a href="https://sssreligion.org/awards-grants/distinguished-article-award/" target="_blank" rel="noopener">2025 Distinguished Article Award from the Society for the Scientific Study of Religion (SSSR)</a>. It also earned the 2025 Lombra Outstanding Graduate Research Award from Penn State’s College of the Liberal Arts, recognizing it as the best social science article published by a graduate student at the Pennsylvania State University.`,
+    `My recent <em>Social Forces</em> article, <a href="https://academic.oup.com/sf/article-abstract/103/3/1144/7716415" target="_blank" rel="noopener">Religious Rebound, Political Backlash, and the Youngest Cohort: Understanding Religious Change in Turkey</a>, received both the <a href="https://sssreligion.org/awards-grants/distinguished-article-award/" target="_blank" rel="noopener">2025 Distinguished Article Award from the Society for the Scientific Study of Religion (SSSR)</a> and Penn State’s 2025 Lombra Outstanding Graduate Research Award for the best social science article published by a graduate student.`,
 
-    `My research has been published or is forthcoming in <em>Social Forces</em>, <em>Socius</em>, <em>Demography</em>, <em>Social Science Quarterly</em>, <em>Current Sociology</em>, <em>International Journal of Comparative Sociology</em>, and <em>Journal of Medical Internet Research</em>, and has been featured in several media outlets. Feel free to explore this website for more details about my research.`
+    `My work has been published or is forthcoming in <em>Social Forces</em>, <em>Socius</em>, <em>Demography</em>, <em>Social Science Quarterly</em>, <em>Current Sociology</em>, <em>International Journal of Comparative Sociology</em>, and <em>Journal of Medical Internet Research</em>, and has been featured in several media outlets.`
   ],
   bioParagraphs_tr: [
-    `Araştırmalarımda genel olarak nicel ve hesaplamalı yöntemler kullanarak gruplararası ilişkiler, göç, kültür ve siyaset gibi konular üzerine yoğunlaşmaktayım. Temelde toplumdaki grup sınırlarının farklı bağlamlarda nasıl kurulduğunu, müzakere edildiğini ve siyasallaştığını incelemekteyim. Bu teorik sorulardan yola çıkarak çalışmalarım birbirini tamamlayan iki ana eksende ilerlemektedir: (1) gruplararası ilişkiler ve göçmen karşıtı tutumların ülkelerarası karşılaştırmalı analizi; (2) milliyetçilik ve siyasi ideolojilerin insanların günlük hayatta sosyal meselelere yönelik tutumlarını ve elit söylemini nasıl biçimlendirdiği. Bu iki ana eksenin yanı sıra, bilimsel bilgi üretimindeki uzun dönemli dönüşümleri ve bilime duyulan kamusal güveni ülkelerarası düzlemde inceleyen ortak çalışmalar da yürütmekteyim.`,
+    `Araştırmalarımda genel olarak gruplararası ilişkiler, göç, kültür ve siyaset gibi konular üzerine yoğunlaşmaktayım. Nicel ve hesaplamalı yöntemler kullanarak toplumdaki grup sınırlarının nasıl kurulduğunu, müzakere edildiğini ve siyasallaştığını birbirini tamamlayan iki ana eksende incelemekteyim: (1) gruplararası ilişkiler ve göçmen karşıtı tutumların ülkelerarası karşılaştırmalı analizi; (2) milliyetçilik ve siyasi ideolojilerin toplumsal tutumları ve elit söylemini nasıl biçimlendirdiği. Ayrıca bilimsel bilgi üretimindeki uzun dönemli dönüşümler ve bilime duyulan kamusal güven üzerine ortak çalışmalar yürütmekteyim.`,
 
-    `Yakın zamanda <em>Social Forces</em>’ta yayımlanan <a href="https://academic.oup.com/sf/article-abstract/103/3/1144/7716415" target="_blank" rel="noopener">Religious Rebound, Political Backlash, and the Youngest Cohort: Understanding Religious Change in Turkey</a> başlıklı makalem, <a href="https://sssreligion.org/awards-grants/distinguished-article-award/" target="_blank" rel="noopener">Society for the Scientific Study of Religion (SSSR) tarafından verilen 2025 En İyi Makale Ödülü’ne</a> layık görüldü. Aynı çalışma, Pennsylvania State Üniversitesi’nde sosyal bilimler alanında bir lisansüstü öğrencinin yayımladığı en iyi makaleye verilen 2025 Lombra Lisansüstü Araştırma Ödülü’ne de layık görüldü.`,
+    `Yakın zamanda <em>Social Forces</em>’ta yayımlanan <a href="https://academic.oup.com/sf/article-abstract/103/3/1144/7716415" target="_blank" rel="noopener">Religious Rebound, Political Backlash, and the Youngest Cohort: Understanding Religious Change in Turkey</a> başlıklı makalem, hem <a href="https://sssreligion.org/awards-grants/distinguished-article-award/" target="_blank" rel="noopener">Society for the Scientific Study of Religion (SSSR) tarafından verilen 2025 En İyi Makale Ödülü’ne</a> hem de Penn State Üniversitesi’nde sosyal bilimler alanında bir lisansüstü öğrencinin yayımladığı en iyi makaleye verilen 2025 Lombra Lisansüstü Araştırma Ödülü’ne layık görüldü.`,
 
-    `Çalışmalarım şu ana kadar <em>Social Forces</em>, <em>Socius</em>, <em>Demography</em>, <em>Social Science Quarterly</em>, <em>Current Sociology</em>, <em>International Journal of Comparative Sociology</em> ve <em>Journal of Medical Internet Research</em> dergilerinde yayımlandı ya da yayımlanmak üzere kabul edildi; ayrıca çeşitli medya mecralarında da yer aldı. Araştırmalarıma ilişkin ayrıntılara bu siteden ulaşabilirsiniz.`
+    `Çalışmalarım <em>Social Forces</em>, <em>Socius</em>, <em>Demography</em>, <em>Social Science Quarterly</em>, <em>Current Sociology</em>, <em>International Journal of Comparative Sociology</em> ve <em>Journal of Medical Internet Research</em> dergilerinde yayımlandı ya da yayımlanmak üzere kabul edildi; ayrıca çeşitli medya mecralarında yer aldı.`
   ],
+
+  homeResearchHeading: "Research Overview",
+  homeResearchHeading_tr: "Araştırma Alanları",
 
   homeNewsHeading: "Recent News",
   homeNewsHeading_tr: "Son Haberler",
@@ -187,6 +190,10 @@ window.SITE_CONTENT = {
     {
       title: "Health Discourse Regarding Syrian Refugees in Türkiye on X (Formerly Twitter): Longitudinal Sentiment and Stance Analysis",
       title_tr: "X’te (Twitter) Türkiye’deki Suriyeli Sığınmacılar Üzerine Sağlık Söylemi: Boylamsal Duygu ve Tutum Analizi",
+      shortTitle: "Syrian Refugee Health Discourse on X",
+      shortTitle_tr: "X’te Suriyeli Sığınmacı Sağlık Söylemi",
+      summary: "Online public discourse on Syrian refugees’ healthcare in Türkiye shifted steadily over a decade from early humanitarian framing toward widespread hostility centered on public health anxieties and perceived strain on medical services.",
+      summary_tr: "Türkiye’de Suriyeli sığınmacıların sağlık hizmetlerine erişimi etrafındaki dijital söylem, son yıllarda insani çerçeveden uzaklaşarak daha çok toplum sağlığı ve sağlık sistemi üzerindeki yük algısı gibi konular üzerinden daha negatif bir eksene kaymıştır.",
       authors: "Ömer Ataç, Abdul Basit Adeel, Ibrahim Enes Atac",
       venue: "Journal of Medical Internet Research",
       details: "vol. 28(6)",
@@ -203,6 +210,10 @@ window.SITE_CONTENT = {
     {
       title: "Cultural Solidarity, Economic Threat: How Discrimination Influences Anti-Immigrant Attitudes",
       title_tr: "Kültürel Dayanışma, Ekonomik Tehdit: Ayrımcılık Deneyimi Göçmen Karşıtı Tutumları Nasıl Şekillendiriyor?",
+      shortTitle: "Cultural Solidarity, Economic Threat",
+      shortTitle_tr: "Kültürel Dayanışma, Ekonomik Tehdit",
+      summary: "Across countries, discriminated minority groups are far less likely than dominant majorities to view immigrants as a cultural threat—reflecting solidarity rooted in shared exclusion—yet express similar concerns over immigration’s economic impacts.",
+      summary_tr: "20 farklı ülkede yürüttüğümüz çalışmada azınlık gruplar dominant gruplara kıyasla göçmenleri daha az kültürel bir tehdit olarak görüyorken göçmenlerin ekonomiye katkısı konusunda kaygı seviyeleri dominant gruplarla benzeşmektedir.",
       authors: "Ibrahim Enes Atac, Charles Seguin, Brandon Gorman",
       venue: "Current Sociology",
       details: "",
@@ -219,6 +230,10 @@ window.SITE_CONTENT = {
     {
       title: "What Would Jesus Fund? Christian Nationalism and Americans’ Views on Government Spending",
       title_tr: "İsa Neye Bütçe Ayırırdı? Hristiyan Milliyetçiliği ve Amerikalıların Kamu Harcamalarına Bakışı",
+      shortTitle: "What Would Jesus Fund?",
+      shortTitle_tr: "İsa Neye Bütçe Ayırırdı?",
+      summary: "Christian nationalism shapes Americans’ budget priorities independently of partisanship, predicting stronger support for policing and military spending alongside opposition to social safety nets and aid to racial minorities.",
+      summary_tr: "Hristiyan milliyetçiliği, ABD’de kamu harcamalarına yönelik tercihleri partizanlıktan bağımsız biçimde şekillendirerek güvenlik, kolluk kuvvetleri ve savunma bütçelerine desteği artırırken sosyal yardımlara ve ırksal azınlıklara ayrılan kaynaklara desteği azaltmaktadır.",
       authors: "Ibrahim Enes Atac, Lena Kunjan, Forrest Lovette, Samuel L. Perry",
       venue: "Socius",
       details: "",
@@ -235,6 +250,10 @@ window.SITE_CONTENT = {
     {
       title: "Moral Intuitions and Support for Immigration",
       title_tr: "Ahlaki Sezgiler ve Göçe Yönelik Destek",
+      shortTitle: "Moral Intuitions & Immigration",
+      shortTitle_tr: "Ahlaki Sezgiler ve Göçe Destek",
+      summary: "Moral worldviews generate substantial differences in immigration attitudes even within social groups: individuals guided by care and fairness favor more open policies, whereas those emphasizing authority and social order lean restrictive.",
+      summary_tr: "Temel ahlaki yönelimler göçe bakışı toplumsal grupların kendi içinde dahi ayrıştırmaktadır: özen ve hakkaniyet ilkelerini önceleyenler göçmenlere yönelik daha kapsayıcı politikaları desteklerken, otorite ve toplumsal düzen vurgusu güçlü olanlar ise daha kısıtlayıcı politikaları desteklemektedirler.",
       authors: "John Iceland, Eric Silver, Ibrahim Enes Atac",
       venue: "Social Science Quarterly",
       details: "vol. 107, e70146",
@@ -251,6 +270,10 @@ window.SITE_CONTENT = {
     {
       title: "The Wages of Ethnic Power: Socioeconomic Status, Group Threat, and Anti-Immigrant Attitudes in Western Europe",
       title_tr: "Etnik Gücün Kazanımları: Batı Avrupa’da Sosyoekonomik Statü, Grup Tehdidi ve Göçmen Karşıtı Tutumlar",
+      shortTitle: "The Wages of Ethnic Power",
+      shortTitle_tr: "Etnik Gücün Kazanımları",
+      summary: "In Western Europe, lower socioeconomic status sharpens anti-immigrant hostility primarily among politically dominant majority groups, whereas at higher status levels the attitude gap between majorities and minorities nearly disappears.",
+      summary_tr: "Batı Avrupa’da düşük sosyoekonomik statü göçmen karşıtlığını özellikle siyasal açıdan hakim çoğunluk grupları içinde artırırken, üst sosyoekonomik katmanlarda çoğunluk ile azınlık grupları arasındaki tutum farkı neredeyse tamamen kapanmaktadır.",
       authors: "Ibrahim Enes Atac, Charles Seguin, Brandon Gorman",
       venue: "International Journal of Comparative Sociology",
       details: "vol. 67(6), pp. 848-873",
@@ -267,6 +290,10 @@ window.SITE_CONTENT = {
     {
       title: "Religious Rebound, Political Backlash, and the Youngest Cohort: Understanding Religious Change in Turkey",
       title_tr: "Dini Canlanma, Siyasal Tepki ve En Genç Kuşak: Türkiye’de Dini Değişimi Anlamak",
+      shortTitle: "Religious Rebound & Political Backlash",
+      shortTitle_tr: "Dini Canlanma ve Siyasal Tepki",
+      summary: "Religious change in Türkiye follows a political rather than generational logic: shifts in religious identity and practice reflect responses to the politicization of religion, captured through the concepts of identity updating and performance signaling.",
+      summary_tr: "Türkiye’de dini değişim tipik bir sekülerleşmeden ziyade dinin siyasallaşmasına bağlı dönem etkileriyle şekillenmekte; bireysel dindarlığın farklı siyasal dönemlere verdiği tepkiler identity updating ve performance signaling kavramlarıyla açıklanmaktadır.",
       authors: "Ibrahim Enes Atac, Gary J. Adler Jr.",
       venue: "Social Forces",
       details: "vol. 103(3), pp. 1144–1166",
@@ -293,6 +320,10 @@ window.SITE_CONTENT = {
     {
       title: "From Fertility Rates to Social Inequalities: The Evolving Focus of Demographic Research",
       title_tr: "Doğurganlık Hızlarından Toplumsal Eşitsizliklere: Demografi Araştırmalarının Değişen Odağı",
+      shortTitle: "From Fertility Rates to Social Inequalities",
+      shortTitle_tr: "Doğurganlık Hızlarından Toplumsal Eşitsizliklere",
+      summary: "Over the past century, demographic scholarship has broadened beyond traditional population-growth and fertility concerns toward a cross-cutting intellectual orientation centered on social inequality—a transformation that operates independently of research funding patterns.",
+      summary_tr: "Demografi literatürü son yüzyılda geleneksel nüfus artışı ve doğurganlık tartışmalarının ötesine geçerek toplumsal eşitsizliği merkeze alan bir paradigma değişimi yaşamış ve üstelik bu dönüşüm araştırma fonlarından bağımsız biçimde gerçekleşmiştir.",
       authors: "John Iceland, Ashton Verdery, Ibrahim Enes Atac, Abdul Basit Adeel",
       venue: "Demography",
       details: "",
@@ -307,6 +338,10 @@ window.SITE_CONTENT = {
     {
       title: "Is Sociology Becoming Predominantly a Science of Inequality? Implications of a Hundred-Year Bibliometric Trend for the Future of the Discipline",
       title_tr: "Sosyoloji Bir Eşitsizlik Bilimine mi Dönüşüyor? Yüzyıllık Bibliyometrik Eğilimlerin Disiplinin Geleceği Açısından Anlamı",
+      shortTitle: "Is Sociology Becoming a Science of Inequality?",
+      shortTitle_tr: "Sosyoloji Bir Eşitsizlik Bilimine mi Dönüşüyor?",
+      summary: "Across a century of generalist sociology journals, inequality research expanded to nearly two-thirds of contemporary articles while increasingly treating inequality as an outcome and separating conceptually from the rest of the discipline.",
+      summary_tr: "Son yüzyılda genel sosyoloji dergilerindeki eşitsizlik araştırmaları güncel yayınların yaklaşık üçte ikisine ulaşmış; eşitsizliği çoğunlukla bir sonuç olarak ele alan bu literatür disiplinin diğer alt alanlarından kavramsal olarak giderek ayrışmıştır.",
       authors: "Abdul Basit Adeel, Ibrahim Enes Atac, David Baker",
       venue: "",
       details: "",
@@ -319,6 +354,10 @@ window.SITE_CONTENT = {
     {
       title: "Religious Nationalism and Confidence in Authoritarian Leaders: A Cross-National Study",
       title_tr: "Dini Milliyetçilik ve Otoriter Liderlere Güven: Ülkelerarası Karşılaştırmalı Bir Çalışma",
+      shortTitle: "Religious Nationalism & Authoritarian Leaders",
+      shortTitle_tr: "Dini Milliyetçilik ve Otoriter Liderlere Güven",
+      summary: "Cross-nationally, religious nationalism fosters greater confidence in foreign authoritarian leaders, though its appeal depends on each country’s dominant religious tradition and is sharpest among individuals with lower personal religiosity.",
+      summary_tr: "Ülkelerarası düzeyde dini milliyetçilik yabancı otoriter liderlere duyulan güveni artırmakta; ancak bu etki ülkelerin hakim dini geleneğine göre farklılaşmakta ve özellikle bireysel dindarlığı düşük kesimlerde çok daha belirgin hale gelmektedir.",
       authors: "Ibrahim Enes Atac, Samuel L. Perry",
       venue: "",
       details: "",
@@ -337,6 +376,10 @@ window.SITE_CONTENT = {
     {
       title: "Is Science a World Culture? Restricted Actorhood and Public Trust in Science",
       title_tr: "Bilim Bir Dünya Kültürü mü? Sınırlandırılmış Aktörlük ve Bilime Duyulan Kamusal Güven",
+      shortTitle: "Is Science a World Culture?",
+      shortTitle_tr: "Bilim Bir Dünya Kültürü mü?",
+      summary: "Drawing on world-society theory, this study examines how political and institutional restrictions on individual actorhood moderate cross-national public trust in science as a global cultural institution.",
+      summary_tr: "Dünya toplumu kuramından hareketle bu çalışma, bireysel aktörlüğü sınırlandıran siyasal ve kurumsal yapıların küresel bir kültürel kurum olarak bilime duyulan kamusal güveni ülkelerarası düzeyde nasıl biçimlendirdiğini incelemektedir.",
       authors: "Jungsik Choi, Ibrahim Enes Atac",
       venue: "",
       details: "",
